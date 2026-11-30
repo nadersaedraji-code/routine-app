@@ -116,6 +116,23 @@
 .exercise-metric { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .exercise-metric .field { flex: 0 1 250px; }
 .exercise-metric .btn { min-height: 44px; }
+.rep-chart svg { width: 100%; height: clamp(150px, 36vw, 258px); overflow: visible; }
+.rep-chart text { fill: var(--quiet-ink); font: 10px var(--font); }
+.rep-grid { stroke: var(--hairline); stroke-width: 1; }
+.rep-line {
+  fill: none;
+  stroke: var(--binding);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rep-chart circle {
+  fill: var(--binding);
+  stroke: transparent;
+  stroke-width: 12;
+  cursor: pointer;
+}
+.rep-chart p { text-align: center; }
 .sleep-point-time {
   position: absolute;
   z-index: 1;

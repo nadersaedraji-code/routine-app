@@ -8,7 +8,7 @@ import {
   timeToMin,
   fmtDate,
   round1,
-} from './ui.js?v=20261130070032';
+} from './ui.js?v=20261130070428';
 
 const FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -225,11 +225,11 @@ function areaFill(canvas, hex) {
   }
 }
 
-export function exerciseChart(canvas, { exercise, logs, metric }) {
+export function exerciseChart(canvas, { exercise, logs }) {
   if (!logs.length) return null;
   const labels = shortLabels(logs);
 
-  if (exercise.kind === 'strength' && metric !== 'total' && metric !== 'best') {
+  if (exercise.kind === 'strength') {
     const top = logs.map((log) => {
       const weights = (log.sets || []).map((s) => Number(s.weight) || 0);
       return weights.length ? Math.max(...weights) : 0;
@@ -397,44 +397,6 @@ export function exerciseChart(canvas, { exercise, logs, metric }) {
               },
             },
           },
-        },
-      },
-    });
-  }
-
-  if (exercise.kind === 'bodyweight' || exercise.kind === 'strength') {
-    const bestSet = metric === 'best';
-    const reps = logs.map(({ sets = [] }) => {
-      const counts = (sets || []).map((set) => Number(set.reps) || 0);
-      if (bestSet) return counts.length ? Math.max(...counts) : null;
-      return counts.reduce((sum, count) => sum + count, 0);
-    });
-    return mount(canvas, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [
-          {
-            label: bestSet ? 'Best set (reps)' : 'Total reps',
-            data: reps,
-            borderColor: GREEN,
-            backgroundColor: areaFill(canvas, 'rgba(48,209,88,0.2)'),
-            fill: true,
-            borderWidth: 2.6,
-            pointRadius: 3,
-            pointHoverRadius: 6,
-            pointBackgroundColor: GREEN,
-            tension: 0.35,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        interaction: { mode: 'index', intersect: false },
-        scales: baseScales(),
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: (ctx) => `${bestSet ? 'Best set' : 'Session total'}: ${ctx.parsed.y} reps` } },
         },
       },
     });

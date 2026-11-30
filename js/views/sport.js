@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261130070032';
+import { getState, update } from '../store.js?v=20261130070428';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   fmtDate,
   relativeDay,
   round1,
-} from '../ui.js?v=20261130070032';
+} from '../ui.js?v=20261130070428';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,14 +21,14 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261130070032';
-import { destroyCharts, exerciseChart } from '../charts.js?v=20261130070032';
+} from '../program.js?v=20261130070428';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261130070428';
 import {
   render as renderWeight,
   weightSummary,
   weightSparkline,
   formatWeight,
-} from './weight.js?v=20261130070032';
+} from './weight.js?v=20261130070428';
 
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
@@ -71,6 +71,42 @@ function topWeight(log) {
 
 function totalReps(log) {
   return (log.sets || []).reduce((a, s) => a + (Number(s.reps) || 0), 0);
+}
+
+function bestSetReps(log) {
+  return (log.sets || []).reduce((best, set) => Math.max(best, Number(set.reps) || 0), 0);
+}
+
+function repProgress(logs, metric) {
+  const sessions = logs.filter((log) => log.sets?.length);
+  if (!sessions.length) return emptyState({
+    iconName: 'chart',
+    title: 'No sets to chart yet',
+    text: 'Log at least one set to see reps here.',
+  });
+
+  const readReps = metric === 'best' ? bestSetReps : totalReps;
+  const values = sessions.map(readReps);
+  const step = Math.max(1, Math.ceil(Math.max(...values) / 4));
+  const x = (i) => values.length === 1 ? 193 : 34 + i * 318 / (values.length - 1);
+  const y = (value) => 130 - value * 27 / step;
+  const path = values.map((value, i) => `${x(i)},${y(value)}`).join(' ');
+  const caption = metric === 'best' ? 'Best set' : 'Session total';
+  const recent = values.at(-1);
+  const dateTicks = [...new Set([0, Math.floor((values.length - 1) / 2), values.length - 1])];
+
+  return `<div class="rep-chart">
+    <svg viewBox="0 0 386 159" role="img" aria-label="${caption} over ${values.length} logged sessions. Latest: ${recent} reps.">
+      ${Array.from({ length: 5 }, (_, i) => {
+        const value = i * step;
+        return `<path class="rep-grid" d="M34 ${y(value)}H352"/><text x="28" y="${y(value)}" text-anchor="end" dominant-baseline="middle">${value}</text>`;
+      }).join('')}
+      <polyline class="rep-line" points="${path}"/>
+      ${values.map((value, i) => `<circle cx="${x(i)}" cy="${y(value)}" r="${values.length > 30 ? 2 : 3.5}" data-rep-point><title>${escapeHtml(fmtDate(sessions[i].date, 'medium'))}: ${value} reps</title></circle>`).join('')}
+      ${dateTicks.map((i) => `<text x="${x(i)}" y="151" text-anchor="middle">${escapeHtml(fmtDate(sessions[i].date, 'short'))}</text>`).join('')}
+    </svg>
+    <p class="small muted" aria-live="polite">Latest ${caption.toLowerCase()} · <b>${recent} reps</b></p>
+  </div>`;
 }
 
 function logSummary(log, kind) {
@@ -499,7 +535,7 @@ function renderDetail(root, exerciseId) {
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm" id="exercise-metric-default">Set as default</button>
               </div>` : ''}
-              <div class="chart-wrap"><canvas id="exercise-chart" role="img" aria-label="Exercise progress by session"></canvas></div>`
+              <div id="exercise-plot"></div>`
           : emptyState({
               iconName: 'chart',
               title: 'No entries to chart yet',
@@ -564,8 +600,21 @@ function renderDetail(root, exerciseId) {
   });
 
   if (logs.length) {
-    const canvas = $('#exercise-chart', root);
-    exerciseChart(canvas, { exercise, logs, metric });
+    const plot = $('#exercise-plot', root);
+    plot.addEventListener('click', (event) => {
+      const point = event.target.closest('[data-rep-point]');
+      if (point) $('.rep-chart p', plot).textContent = $('title', point).textContent;
+    });
+    function drawPlot(selected) {
+      destroyCharts();
+      if (hasRepChart && selected !== 'weight') {
+        plot.innerHTML = repProgress(logs, selected);
+        return;
+      }
+      plot.innerHTML = `<div class="chart-wrap"><canvas id="exercise-chart" role="img" aria-label="Exercise progress by session"></canvas></div>`;
+      exerciseChart($('#exercise-chart', plot), { exercise, logs });
+    }
+    drawPlot(metric);
     const picker = $('#exercise-metric', root);
     if (picker) {
       const saveDefault = $('#exercise-metric-default', root);
@@ -579,8 +628,7 @@ function renderDetail(root, exerciseId) {
       showDefaultStatus();
       picker.addEventListener('change', () => {
         showDefaultStatus();
-        destroyCharts();
-        exerciseChart(canvas, { exercise, logs, metric: picker.value });
+        drawPlot(picker.value);
       });
       saveDefault.addEventListener('click', () => {
         const selected = picker.value;
@@ -830,7 +878,7 @@ function computePR(exercise, logs) {
     let bestReps = 0;
     let bestTotal = 0;
     for (const log of logs) {
-      const reps = Math.max(0, ...(log.sets || []).map((s) => Number(s.reps) || 0));
+      const reps = bestSetReps(log);
       if (reps > bestReps) bestReps = reps;
       const total = totalReps(log);
       if (total > bestTotal) bestTotal = total;
