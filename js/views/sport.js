@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261130070626';
+import { getState, update } from '../store.js?v=20261130070900';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   fmtDate,
   relativeDay,
   round1,
-} from '../ui.js?v=20261130070626';
+} from '../ui.js?v=20261130070900';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,14 +21,14 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261130070626';
-import { destroyCharts, exerciseChart } from '../charts.js?v=20261130070626';
+} from '../program.js?v=20261130070900';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261130070900';
 import {
   render as renderWeight,
   weightSummary,
   weightSparkline,
   formatWeight,
-} from './weight.js?v=20261130070626';
+} from './weight.js?v=20261130070900';
 
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
@@ -36,6 +36,15 @@ const KINDS = {
   cardio: { label: 'Cardio', icon: 'heart', cls: 'amber' },
   hold: { label: 'Hold', icon: 'timer', cls: 'muted' },
 };
+
+const metricPreviews = new Map();
+
+function chartView(exercise) {
+  const available = exercise.kind === 'strength' ? ['weight', 'total', 'best'] : ['total', 'best'];
+  const saved = available.includes(exercise.chartMetric) ? exercise.chartMetric : available[0];
+  const preview = metricPreviews.get(exercise.id);
+  return { saved, selected: preview?.saved === saved && available.includes(preview.selected) ? preview.selected : saved };
+}
 
 function kindOf(exercise) {
   return KINDS[exercise.kind] || KINDS.strength;
@@ -77,16 +86,20 @@ function bestSetReps(log) {
   return (log.sets || []).reduce((best, set) => Math.max(best, Number(set.reps) || 0), 0);
 }
 
+function repReadings(logs, metric) {
+  const readReps = metric === 'best' ? bestSetReps : totalReps;
+  return logs.filter((log) => log.sets?.length).map((log) => ({ date: log.date, value: readReps(log) }));
+}
+
 function repProgress(logs, metric) {
-  const sessions = logs.filter((log) => log.sets?.length);
+  const sessions = repReadings(logs, metric);
   if (!sessions.length) return emptyState({
     iconName: 'chart',
     title: 'No sets to chart yet',
     text: 'Log at least one set to see reps here.',
   });
 
-  const readReps = metric === 'best' ? bestSetReps : totalReps;
-  const values = sessions.map(readReps);
+  const values = sessions.map(({ value }) => value);
   const step = Math.max(1, Math.ceil(Math.max(...values) / 4));
   const x = (i) => values.length === 1 ? 193 : 34 + i * 318 / (values.length - 1);
   const y = (value) => 130 - value * 27 / step;
@@ -152,7 +165,11 @@ function findExercise(id) {
   return getState().exercises.find((e) => e.id === id);
 }
 
-function sparklineValues(exercise, logs) {
+function sparklineValues(exercise, logs, metric) {
+  if (metric === 'total' || metric === 'best') {
+    return repReadings(logs, metric).slice(-8).map(({ value }) => value);
+  }
+  if (metric === 'weight') return logs.slice(-8).map(topWeight);
   return logs.slice(-8).map((log) => {
     const metric = progressMetric(exercise, [log]);
     return metric ? Number(metric.value) || 0 : 0;
@@ -355,13 +372,13 @@ function renderExercises(container, exercises) {
           const meta = kindOf(exercise);
           const logs = logsFor(state, exercise.id);
           const last = logs.length ? logs[logs.length - 1] : null;
-          const spark =
-            logs.length >= 2
-              ? `<div class="exercise-spark">${sparklineSvg(
-                  sparklineValues(exercise, logs),
-                  meta.cls
-                )}</div>`
-              : '';
+           const metric = ['bodyweight', 'strength'].includes(exercise.kind) ? chartView(exercise).selected : null;
+           const values = sparklineValues(exercise, logs, metric);
+           const caption = { best: 'Best set', total: 'Session reps', weight: 'Top weight' }[metric];
+           const spark = values.length >= 2 ? `<div class="exercise-spark">
+             ${sparklineSvg(values, meta.cls)}
+             ${caption ? `<span class="tiny muted">${caption} · ${formatNum(values.at(-1))} ${metric === 'weight' ? 'kg' : 'reps'}</span>` : ''}
+           </div>` : '';
           return `<button class="exercise-card kind-${exercise.kind}" data-ex="${exercise.id}">
             <div class="card-ghost">${icon(meta.icon)}</div>
             <div class="exercise-top">
@@ -472,12 +489,7 @@ function renderDetail(root, exerciseId) {
   const prParts = splitPr(pr ? pr.value : '');
   const strength = exercise.kind === 'strength';
   const hasRepChart = strength || exercise.kind === 'bodyweight';
-  const availableMetrics = strength ? ['weight', 'total', 'best'] : ['total', 'best'];
-  const defaultMetric = availableMetrics.includes(exercise.chartMetric) ? exercise.chartMetric : availableMetrics[0];
-  const previousPicker = $('#exercise-metric', root);
-  const previewMetric = previousPicker?.dataset.exercise === exercise.id &&
-    previousPicker.value !== previousPicker.dataset.defaultMetric ? previousPicker.value : null;
-  const metric = availableMetrics.includes(previewMetric) ? previewMetric : defaultMetric;
+  const { saved: defaultMetric, selected: metric } = chartView(exercise);
 
   root.innerHTML = `
     <section class="poster poster-sport detail-poster">
@@ -618,8 +630,6 @@ function renderDetail(root, exerciseId) {
     const picker = $('#exercise-metric', root);
     if (picker) {
       const saveDefault = $('#exercise-metric-default', root);
-      picker.dataset.exercise = exercise.id;
-      picker.dataset.defaultMetric = defaultMetric;
       const showDefaultStatus = () => {
         saveDefault.disabled = picker.value === defaultMetric;
         saveDefault.textContent = saveDefault.disabled ? 'Default view' : 'Set as default';
@@ -627,11 +637,13 @@ function renderDetail(root, exerciseId) {
       picker.value = metric;
       showDefaultStatus();
       picker.addEventListener('change', () => {
+        metricPreviews.set(exercise.id, { saved: defaultMetric, selected: picker.value });
         showDefaultStatus();
         drawPlot(picker.value);
       });
       saveDefault.addEventListener('click', () => {
         const selected = picker.value;
+        metricPreviews.delete(exercise.id);
         update((s) => {
           const saved = s.exercises.find((item) => item.id === exercise.id);
           if (saved) saved.chartMetric = selected;
