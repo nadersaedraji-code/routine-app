@@ -8,7 +8,7 @@ import {
   timeToMin,
   fmtDate,
   round1,
-} from './ui.js?v=20261127055308';
+} from './ui.js?v=20261130065931';
 
 const FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -225,11 +225,11 @@ function areaFill(canvas, hex) {
   }
 }
 
-export function exerciseChart(canvas, { exercise, logs }) {
+export function exerciseChart(canvas, { exercise, logs, metric }) {
   if (!logs.length) return null;
   const labels = shortLabels(logs);
 
-  if (exercise.kind === 'strength') {
+  if (exercise.kind === 'strength' && metric !== 'total' && metric !== 'best') {
     const top = logs.map((log) => {
       const weights = (log.sets || []).map((s) => Number(s.weight) || 0);
       return weights.length ? Math.max(...weights) : 0;
@@ -402,15 +402,21 @@ export function exerciseChart(canvas, { exercise, logs }) {
     });
   }
 
-  if (exercise.kind === 'bodyweight') {
+  if (exercise.kind === 'bodyweight' || exercise.kind === 'strength') {
+    const bestSet = metric === 'best';
+    const reps = logs.map(({ sets = [] }) => {
+      const counts = (sets || []).map((set) => Number(set.reps) || 0);
+      if (bestSet) return counts.length ? Math.max(...counts) : null;
+      return counts.reduce((sum, count) => sum + count, 0);
+    });
     return mount(canvas, {
       type: 'line',
       data: {
         labels,
         datasets: [
           {
-            label: 'Total reps',
-            data: logs.map((l) => (l.sets || []).reduce((a, s) => a + (Number(s.reps) || 0), 0)),
+            label: bestSet ? 'Best set (reps)' : 'Total reps',
+            data: reps,
             borderColor: GREEN,
             backgroundColor: areaFill(canvas, 'rgba(48,209,88,0.2)'),
             fill: true,
@@ -428,7 +434,7 @@ export function exerciseChart(canvas, { exercise, logs }) {
         scales: baseScales(),
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y} reps` } },
+          tooltip: { callbacks: { label: (ctx) => `${bestSet ? 'Best set' : 'Session total'}: ${ctx.parsed.y} reps` } },
         },
       },
     });
@@ -533,7 +539,7 @@ export function weightChart(canvas, { points, goal }) {
           suggestedMin: low,
           suggestedMax: high,
           ticks: {
-            precision: 1,
+            precision: 2,
             padding: 8,
             maxTicksLimit: 6,
             color: ink('--muted', '#596860'),
@@ -548,7 +554,7 @@ export function weightChart(canvas, { points, goal }) {
           callbacks: {
             title: ([entry]) => fmtDate(dateAt(entry.parsed.x), 'full'),
             label: (ctx) =>
-              `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(1)} kg`,
+              `${ctx.dataset.label}: ${Number(Number(ctx.parsed.y).toFixed(2))} kg`,
           },
         },
       },

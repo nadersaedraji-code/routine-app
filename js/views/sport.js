@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261127055308';
+import { getState, update } from '../store.js?v=20261130065931';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   fmtDate,
   relativeDay,
   round1,
-} from '../ui.js?v=20261127055308';
+} from '../ui.js?v=20261130065931';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,14 +21,16 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261127055308';
-import { exerciseChart } from '../charts.js?v=20261127055308';
+} from '../program.js?v=20261130065931';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261130065931';
 import {
   render as renderWeight,
   weightSummary,
   weightSparkline,
   formatWeight,
-} from './weight.js?v=20261127055308';
+} from './weight.js?v=20261130065931';
+
+const exerciseMetrics = new Map();
 
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
@@ -434,6 +436,9 @@ function renderDetail(root, exerciseId) {
   const pr = computePR(exercise, logs);
   const progress = computeProgress(exercise, logs);
   const prParts = splitPr(pr ? pr.value : '');
+  const strength = exercise.kind === 'strength';
+  const hasRepChart = strength || exercise.kind === 'bodyweight';
+  const metric = exerciseMetrics.get(exercise.id) || (strength ? 'weight' : 'total');
 
   root.innerHTML = `
     <section class="poster poster-sport detail-poster">
@@ -480,7 +485,15 @@ function renderDetail(root, exerciseId) {
       </div>
       ${
         logs.length
-          ? `<div class="chart-wrap"><canvas id="exercise-chart"></canvas></div>`
+          ? `${hasRepChart ? `<div class="field exercise-metric">
+                <label for="exercise-metric">Chart view</label>
+                <select class="select" id="exercise-metric">
+                  ${strength ? '<option value="weight">Weight &amp; volume</option>' : ''}
+                  <option value="total">Total reps per session</option>
+                  <option value="best">Most reps in one set</option>
+                </select>
+              </div>` : ''}
+              <div class="chart-wrap"><canvas id="exercise-chart" role="img" aria-label="Exercise progress by session"></canvas></div>`
           : emptyState({
               iconName: 'chart',
               title: 'No entries to chart yet',
@@ -545,7 +558,17 @@ function renderDetail(root, exerciseId) {
   });
 
   if (logs.length) {
-    exerciseChart($('#exercise-chart'), { exercise, logs });
+    const canvas = $('#exercise-chart', root);
+    exerciseChart(canvas, { exercise, logs, metric });
+    const picker = $('#exercise-metric', root);
+    if (picker) {
+      picker.value = metric;
+      picker.addEventListener('change', () => {
+        exerciseMetrics.set(exercise.id, picker.value);
+        destroyCharts();
+        exerciseChart(canvas, { exercise, logs, metric: picker.value });
+      });
+    }
   }
 }
 

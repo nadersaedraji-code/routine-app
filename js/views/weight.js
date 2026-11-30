@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261127055308';
+import { getState, update } from '../store.js?v=20261130065931';
 import {
   $,
   $$,
@@ -12,14 +12,13 @@ import {
   parseISO,
   relativeDay,
   uid,
-} from '../ui.js?v=20261127055308';
-import { weightChart } from '../charts.js?v=20261127055308';
+} from '../ui.js?v=20261130065931';
+import { weightChart } from '../charts.js?v=20261130065931';
 
 export function formatWeight(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
-  const fixed = number.toFixed(1);
-  return fixed.endsWith('.0') ? fixed.slice(0, -2) : fixed;
+  return String(Number(number.toFixed(2)));
 }
 
 export function weightLogsOf(state) {
@@ -43,7 +42,7 @@ export function weightSummary(state) {
     ? Number(state.settings.weightGoal)
     : 0;
   const goalDate = (state.settings && state.settings.weightGoalDate) || '';
-  const delta = start && current ? Number((current.weight - start.weight).toFixed(1)) : null;
+  const delta = start && current ? Number((current.weight - start.weight).toFixed(2)) : null;
 
   let pct = 0;
   let toGo = null;
@@ -59,10 +58,10 @@ export function weightSummary(state) {
       pct = Math.max(0, Math.min(100, Math.round((moved / total) * 100)));
       reached = gaining ? current.weight >= goal : current.weight <= goal;
     } else {
-      reached = Math.abs(current.weight - goal) < 0.05;
+      reached = Math.abs(current.weight - goal) < 0.005;
       pct = reached ? 100 : 0;
     }
-    toGo = reached ? 0 : Number(Math.abs(current.weight - goal).toFixed(1));
+    toGo = reached ? 0 : Number(Math.abs(current.weight - goal).toFixed(2));
   }
 
   return {
@@ -227,7 +226,7 @@ export function render(root) {
             </div>
             <div class="field">
               <label for="weight-value">Weight (kg)</label>
-              <input class="input" id="weight-value" name="weight" type="number" min="20" max="500" step="0.1" inputmode="decimal" placeholder="${lastWeight ? escapeHtml(lastWeight) : 'e.g. 78.4'}" value="${escapeHtml(
+               <input class="input" id="weight-value" name="weight" type="number" min="20" max="500" step="0.01" inputmode="decimal" placeholder="${lastWeight ? escapeHtml(lastWeight) : 'e.g. 80.75'}" value="${escapeHtml(
                 initialWeight
               )}" required />
             </div>
@@ -254,7 +253,7 @@ export function render(root) {
           <div class="form-grid">
             <div class="field">
               <label for="weight-goal">Target weight (kg)</label>
-              <input class="input" id="weight-goal" name="goal" type="number" min="20" max="500" step="0.1" inputmode="decimal" placeholder="e.g. 75" value="${goal ? escapeHtml(goal) : ''}" />
+              <input class="input" id="weight-goal" name="goal" type="number" min="20" max="500" step="0.01" inputmode="decimal" placeholder="e.g. 75" value="${goal ? escapeHtml(goal) : ''}" />
             </div>
             <div class="field">
               <label for="weight-goal-date">Target date (optional)</label>
@@ -298,7 +297,7 @@ export function render(root) {
           ? `<div class="list">${history
               .map((log) => {
                 const diff = previous.get(log.date);
-                const change = diff === null ? null : Number(diff.toFixed(1));
+                 const change = diff === null ? null : Number(diff.toFixed(2));
                 return `<div class="list-item">
                   <div class="list-main">
                     <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -363,7 +362,7 @@ export function render(root) {
     update((s) => {
       if (!s.weightLogs || typeof s.weightLogs !== 'object') s.weightLogs = {};
       s.weightLogs[date] = {
-        weight: Number(weight.toFixed(1)),
+        weight: Number(weight.toFixed(2)),
         note: noteInput.value.trim(),
       };
     });
@@ -388,7 +387,7 @@ export function render(root) {
     }
     const goalDate = $('#weight-goal-date').value;
     update((s) => {
-      s.settings.weightGoal = Number(value.toFixed(1));
+      s.settings.weightGoal = Number(value.toFixed(2));
       s.settings.weightGoalDate = goalDate || '';
     });
     toast('Goal saved');
