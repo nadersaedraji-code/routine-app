@@ -1227,8 +1227,9 @@ input[type="date"].input {
   height: 210px;
 }
 .chart-wrap canvas {
-  width: 100% !important;
+  display: block;
 }
+.chart-unavailable { padding-block: 16px; }
 
 /* ---------- Lists ---------- */
 .list {

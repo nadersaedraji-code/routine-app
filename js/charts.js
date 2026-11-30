@@ -8,7 +8,7 @@ import {
   timeToMin,
   fmtDate,
   round1,
-} from './ui.js?v=20261130070428';
+} from './ui.js?v=20261130070626';
 
 const FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -53,7 +53,6 @@ export function initCharts() {
   Chart.defaults.plugins.tooltip.cornerRadius = 12;
   Chart.defaults.plugins.tooltip.displayColors = true;
   Chart.defaults.plugins.tooltip.boxPadding = 4;
-  Chart.defaults.animation = { duration: 500, easing: 'easeOutQuart' };
   Chart.defaults.maintainAspectRatio = false;
 }
 
@@ -69,8 +68,40 @@ export function destroyCharts() {
 }
 
 function mount(canvas, config) {
-  if (!canvas || typeof Chart === 'undefined') return null;
-  const chart = new Chart(canvas.getContext('2d'), config);
+  if (!canvas) return null;
+  const context = typeof Chart === 'undefined' ? null : canvas.getContext('2d');
+  const frame = canvas.parentElement;
+  if (!context) {
+    const message = document.createElement('p');
+    message.className = 'small muted chart-unavailable';
+    message.textContent = 'The chart couldn’t load. Your entries are still in the history below.';
+    canvas.replaceWith(message);
+    return null;
+  }
+
+  // Measure the chart's frame rather than letting canvas sizing feed back into it.
+  // New logs replace this canvas; draw its replacement immediately instead of animating from blank.
+  canvas.width = Math.max(1, frame.clientWidth);
+  canvas.height = Math.max(1, frame.clientHeight);
+  let observer;
+  const chart = new Chart(context, {
+    ...config,
+    options: { ...config.options, responsive: false, animation: false },
+    plugins: [
+      ...(config.plugins || []),
+      { id: 'chartFrame', afterDestroy: () => observer?.disconnect() },
+    ],
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(() => {
+      const { clientWidth, clientHeight } = frame;
+      if (!clientWidth || !clientHeight) return;
+      if (chart.width === clientWidth && chart.height === clientHeight) return;
+      chart.resize(clientWidth, clientHeight);
+      chart.update('none');
+    });
+    observer.observe(frame);
+  }
   registry.push(chart);
   return chart;
 }
