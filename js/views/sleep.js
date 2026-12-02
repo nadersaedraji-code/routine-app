@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261130070900';
+import { getState, update } from '../store.js?v=20261202071823';
 import {
   $,
   $$,
@@ -23,16 +23,15 @@ import {
   fmtDate,
   mean,
   fmtDuration,
-} from '../ui.js?v=20261130070900';
-import { sleepChart } from '../charts.js?v=20261130070900';
-import { sleepStreak } from '../sleep-streak.js?v=20261130070900';
+} from '../ui.js?v=20261202071823';
+import { sleepChart } from '../charts.js?v=20261202071823';
+import { sleepStreak } from '../sleep-streak.js?v=20261202071823';
 
 const streakStatus = {
-  hit: ['check', 'Both targets met'],
+  hit: ['check', 'Wake-up target met'],
   miss: ['x', 'Outside the target window'],
-  partial: ['minus', 'Incomplete entry'],
-  missing: ['minus', 'No entry'],
-  pending: ['moon', 'Awaiting both times'],
+  missing: ['minus', 'No wake-up logged'],
+  pending: ['moon', 'Awaiting wake-up'],
 };
 
 function avgClock(entries, key) {
@@ -79,7 +78,7 @@ export function render(root) {
   const wakeTarget = timeToMin(state.settings.wakeTarget) ?? 7 * 60;
   const bedTarget = timeToMin(state.settings.bedTarget) ?? 23 * 60;
   const today = todayISO();
-  const streak = sleepStreak(state.sleepLogs, today, bedTarget, wakeTarget);
+  const streak = sleepStreak(state.sleepLogs, today, wakeTarget);
   const todayLog = state.sleepLogs[today] || {};
   const tomorrow = isoDate(addDays(parseISO(today), 1));
   const tonightLog = state.sleepLogs[tomorrow] || {};
@@ -173,7 +172,7 @@ export function render(root) {
       <div class="sleep-streak-summary">
         <div class="sleep-streak-metric"><b>${streak.current}</b><span>Current streak</span></div>
         <div class="sleep-streak-metric"><b>${streak.best}</b><span>Best streak</span></div>
-        <p>Your morning wake-up and evening bedtime must both be within 15 minutes of your current targets on the same date.</p>
+        <p>Each day counts if you wake up within 15 minutes of your current wake-up target (${minToTime(wakeTarget)}), early or late.</p>
       </div>
       <ol class="sleep-streak-strip" aria-label="Last seven days">
         ${streak.recent.map(({ date, status }) => {
@@ -186,7 +185,7 @@ export function render(root) {
           </li>`;
         }).join('')}
       </ol>
-      <p class="sleep-streak-key">${icon('check')} Both targets met <span>·</span> ${icon('moon')} Awaiting both times</p>
+      <p class="sleep-streak-key">${icon('check')} Wake-up target met <span>·</span> ${icon('moon')} Awaiting wake-up</p>
     </section>
 
     <div class="card tint-sleep ${entries30.length ? '' : 'chart-card is-empty'}">

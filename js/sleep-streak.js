@@ -1,17 +1,13 @@
-import { addDays, deltaInfo, isoDate, parseISO, sleepTimesForDate, timeToMin } from './ui.js?v=20261130070900';
+import { addDays, deltaInfo, isoDate, parseISO, timeToMin } from './ui.js?v=20261202071823';
 
-export function sleepStreak(logs, today, bedTarget, wakeTarget) {
+export function sleepStreak(logs, today, wakeTarget) {
   function dayStatus(date) {
-    const log = sleepTimesForDate(logs, date);
-    const bed = timeToMin(log?.bed);
-    const wake = timeToMin(log?.wake);
-    if (bed == null || wake == null) return bed == null && wake == null ? 'missing' : 'partial';
-    return deltaInfo(bed, bedTarget).abs <= 15 && deltaInfo(wake, wakeTarget).abs <= 15
-      ? 'hit' : 'miss';
+    const wake = timeToMin(logs[date]?.wake);
+    if (wake == null) return 'missing';
+    return deltaInfo(wake, wakeTarget).abs <= 15 ? 'hit' : 'miss';
   }
 
-  const todayStatus = dayStatus(today);
-  const waitingForToday = todayStatus === 'missing' || todayStatus === 'partial';
+  const waitingForToday = dayStatus(today) === 'missing';
   const lastCountedDate = waitingForToday ? isoDate(addDays(parseISO(today), -1)) : today;
   let run = 0;
   let best = 0;

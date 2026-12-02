@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261130070900';
+import { getState, update } from '../store.js?v=20261202071823';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   fmtDate,
   relativeDay,
   round1,
-} from '../ui.js?v=20261130070900';
+} from '../ui.js?v=20261202071823';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,14 +21,14 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261130070900';
-import { destroyCharts, exerciseChart } from '../charts.js?v=20261130070900';
+} from '../program.js?v=20261202071823';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261202071823';
 import {
   render as renderWeight,
   weightSummary,
   weightSparkline,
   formatWeight,
-} from './weight.js?v=20261130070900';
+} from './weight.js?v=20261202071823';
 
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
