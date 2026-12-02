@@ -147,18 +147,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Sleep streak: brass for completed nights and moon-blue for pending. */
+/* Sleep streak: an ember in the night, with smaller flames for qualifying days. */
 .sleep-streak-summary {
   display: grid;
-  grid-template-columns: max-content max-content 1fr;
+  grid-template-columns: clamp(52px, 12vw, 88px) minmax(0, 1fr) max-content;
   align-items: center;
-  gap: 12px 24px;
+  gap: clamp(8px, 2vw, 20px);
+  padding: clamp(10px, 2vw, 20px);
+  border: 1px solid #d5bd8438;
+  border-radius: 10px;
+  background: #192626;
 }
-.sleep-streak-metric { display: grid; gap: 5px; }
-.sleep-streak-metric + .sleep-streak-metric { padding-inline-start: 20px; border-inline-start: 1px solid var(--hairline); }
-.sleep-streak-metric b { font: 500 36px/.95 var(--serif); color: var(--heading-ink); }
-.sleep-streak-metric span, .sleep-streak-summary p, .sleep-streak-key { color: var(--quiet-ink); font-size: 12px; }
-.sleep-streak-summary p { max-width: 38ch; }
+.sleep-streak-summary.is-lit { background: radial-gradient(ellipse at left, #55402a, transparent 62%), #192626; }
+.streak-emblem svg { width: 100%; }
+.streak-orbit, .streak-orbit-inner { fill: none; stroke: #ceb47852; }
+.streak-orbit-inner { stroke-dasharray: 1 4; }
+.streak-flame { opacity: .43; }
+.streak-flame-core { fill: #f9e3b1; opacity: .43; }
+.is-lit :is(.streak-flame, .streak-flame-core) { opacity: 1; }
+.sleep-streak-metric { display: grid; gap: 4px; }
+.sleep-streak-metric span { color: #e0d5bd; font-size: 11px; }
+.sleep-streak-metric b { font: 500 clamp(26px, 5vw, 46px)/1 var(--serif); color: #fff3d4; }
+.sleep-streak-metric small { font: 500 11px var(--font); }
+.sleep-streak-metric.streak-best { padding-inline-start: clamp(8px, 2vw, 18px); border-inline-start: 1px solid #d5bd8440; }
+.streak-best b { font-size: clamp(21px, 4vw, 31px); }
+.sleep-streak-key { color: var(--quiet-ink); font-size: 12px; }
 .sleep-streak-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -184,10 +197,6 @@
 .sleep-streak-strip .sleep-streak-pending { outline: 1px dashed var(--binding); outline-offset: -1px; color: var(--binding); }
 .sleep-streak-key { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 10px; }
 .sleep-streak-key span { margin-inline: 4px; }
-@media (max-width: 560px) {
-  .sleep-streak-summary { grid-template-columns: max-content max-content; }
-  .sleep-streak-summary p { grid-column: 1 / -1; }
-}
 .view .poster-today button.pw-day { min-height: 44px; color: inherit; }
 .view .poster-today button.pw-day[aria-expanded="true"] { outline: 2px solid #f3d89c; outline-offset: -2px; }
 .day-preview:not([hidden]) {

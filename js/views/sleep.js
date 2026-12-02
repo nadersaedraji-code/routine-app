@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261202071823';
+import { getState, update } from '../store.js?v=20261202072147';
 import {
   $,
   $$,
@@ -23,12 +23,12 @@ import {
   fmtDate,
   mean,
   fmtDuration,
-} from '../ui.js?v=20261202071823';
-import { sleepChart } from '../charts.js?v=20261202071823';
-import { sleepStreak } from '../sleep-streak.js?v=20261202071823';
+} from '../ui.js?v=20261202072147';
+import { sleepChart } from '../charts.js?v=20261202072147';
+import { sleepStreak } from '../sleep-streak.js?v=20261202072147';
 
 const streakStatus = {
-  hit: ['check', 'Wake-up target met'],
+  hit: ['flame', 'Wake-up target met'],
   miss: ['x', 'Outside the target window'],
   missing: ['minus', 'No wake-up logged'],
   pending: ['moon', 'Awaiting wake-up'],
@@ -169,10 +169,22 @@ export function render(root) {
         <h2 class="card-title sleep" id="sleep-streak-title">${icon('flame')} Sleep streak</h2>
         <span class="card-hint">Within 15 min, early or late</span>
       </div>
-      <div class="sleep-streak-summary">
-        <div class="sleep-streak-metric"><b>${streak.current}</b><span>Current streak</span></div>
-        <div class="sleep-streak-metric"><b>${streak.best}</b><span>Best streak</span></div>
-        <p>Each day counts if you wake up within 15 minutes of your current wake-up target (${minToTime(wakeTarget)}), early or late.</p>
+      <div class="sleep-streak-summary${streak.current ? ' is-lit' : ''}">
+        <div class="streak-emblem" aria-hidden="true">
+          <svg viewBox="0 0 96 96">
+            <defs>
+              <linearGradient id="${moonId}ember" x2="0" y2="100%">
+                <stop stop-color="#f8dda0"/><stop offset="1" stop-color="#d58052"/>
+              </linearGradient>
+            </defs>
+            <circle class="streak-orbit" cx="48" cy="48" r="44"/>
+            <circle class="streak-orbit-inner" cx="48" cy="48" r="36"/>
+            <path class="streak-flame" fill="url(#${moonId}ember)" d="M51 18c4 16-9 20-7 32 7-1 11-7 13-13 9 10 14 17 14 25a23 23 0 0 1-46 0c0-11 7-21 17-28-3 10 1 14 1 14-1-12 8-18 8-30Z"/>
+            <path class="streak-flame-core" d="M51 52c0 8-12 12-12 20a10 10 0 0 0 20 0c0-7-4-10-8-20Z"/>
+          </svg>
+        </div>
+        <div class="sleep-streak-metric"><span>Current streak</span><b>${streak.current} <small>${streak.current === 1 ? 'day' : 'days'}</small></b></div>
+        <div class="sleep-streak-metric streak-best"><span>Personal best</span><b>${streak.best} <small>${streak.best === 1 ? 'day' : 'days'}</small></b></div>
       </div>
       <ol class="sleep-streak-strip" aria-label="Last seven days">
         ${streak.recent.map(({ date, status }) => {
@@ -185,7 +197,7 @@ export function render(root) {
           </li>`;
         }).join('')}
       </ol>
-      <p class="sleep-streak-key">${icon('check')} Wake-up target met <span>·</span> ${icon('moon')} Awaiting wake-up</p>
+      <p class="sleep-streak-key">${icon('flame')} Within 15 min of ${minToTime(wakeTarget)} <span>·</span> ${icon('moon')} Awaiting wake-up</p>
     </section>
 
     <div class="card tint-sleep ${entries30.length ? '' : 'chart-card is-empty'}">
