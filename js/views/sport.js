@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261202072147';
+import { getState, update } from '../store.js?v=20261205055115';
 import {
   $,
   $$,
@@ -12,8 +12,8 @@ import {
   todayISO,
   fmtDate,
   relativeDay,
-  round1,
-} from '../ui.js?v=20261202072147';
+  round2,
+} from '../ui.js?v=20261205055115';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,14 +21,14 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261202072147';
-import { destroyCharts, exerciseChart } from '../charts.js?v=20261202072147';
+} from '../program.js?v=20261205055115';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261205055115';
 import {
   render as renderWeight,
   weightSummary,
   weightSparkline,
   formatWeight,
-} from './weight.js?v=20261202072147';
+} from './weight.js?v=20261205055115';
 
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
@@ -64,7 +64,7 @@ function splitPr(value) {
 
 function formatNum(n) {
   const v = Number(n) || 0;
-  return Number.isInteger(v) ? String(v) : String(round1(v));
+  return String(round2(v));
 }
 
 function logsFor(state, exerciseId) {
@@ -79,7 +79,7 @@ function topWeight(log) {
 }
 
 function totalReps(log) {
-  return (log.sets || []).reduce((a, s) => a + (Number(s.reps) || 0), 0);
+  return round2((log.sets || []).reduce((a, s) => a + (Number(s.reps) || 0), 0));
 }
 
 function bestSetReps(log) {
@@ -690,15 +690,15 @@ function setRowHtml(kind, values = {}) {
   if (kind === 'bodyweight') {
     return `<div class="set-row two" data-set>
       <div class="set-index">1</div>
-      <input class="input" data-field="reps" type="number" inputmode="numeric" min="1" step="1" placeholder="Reps" value="${reps}" />
+      <input class="input" data-field="reps" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Reps" value="${reps}" />
       <button type="button" class="icon-btn danger" data-remove-set aria-label="Remove set">${icon('trash')}</button>
     </div>`;
   }
   const weight = values.weight != null ? escapeHtml(values.weight) : '';
   return `<div class="set-row" data-set>
     <div class="set-index">1</div>
-    <input class="input" data-field="reps" type="number" inputmode="numeric" min="1" step="1" placeholder="Reps" value="${reps}" />
-    <input class="input" data-field="weight" type="number" inputmode="decimal" min="0" step="0.5" placeholder="kg" value="${weight}" />
+    <input class="input" data-field="reps" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Reps" value="${reps}" />
+    <input class="input" data-field="weight" type="number" inputmode="decimal" min="0" step="0.01" placeholder="kg" value="${weight}" />
     <button type="button" class="icon-btn danger" data-remove-set aria-label="Remove set">${icon('trash')}</button>
   </div>`;
 }
@@ -730,11 +730,11 @@ function openLogExercise(root, exercise) {
       ? `<div class="form-grid">
           <div class="field">
             <label>Duration (min)</label>
-            <input class="input" name="durationMin" type="number" inputmode="decimal" min="1" step="1" placeholder="45" required />
+            <input class="input" name="durationMin" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="45" required />
           </div>
           <div class="field">
             <label>Distance (km) — optional</label>
-            <input class="input" name="distanceKm" type="number" inputmode="decimal" min="0" step="0.1" placeholder="5.2" />
+            <input class="input" name="distanceKm" type="number" inputmode="decimal" min="0" step="0.01" placeholder="5.2" />
           </div>
         </div>`
       : '';
@@ -743,7 +743,7 @@ function openLogExercise(root, exercise) {
     kind === 'hold'
       ? `<div class="field">
           <label>Duration (min)</label>
-          <input class="input" name="durationMin" type="number" inputmode="decimal" min="1" step="1" placeholder="5" required />
+          <input class="input" name="durationMin" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="5" required />
         </div>`
       : '';
 
@@ -956,7 +956,7 @@ function computeProgress(exercise, logs) {
   const first = progressMetric(exercise, [logs[0]]);
   const last = progressMetric(exercise, [logs[logs.length - 1]]);
   if (!first || !last) return null;
-  const delta = round1(last.value - first.value);
+  const delta = round2(last.value - first.value);
   if (!first.value && !last.value) return null;
   const sign = delta > 0 ? '+' : '';
   return {

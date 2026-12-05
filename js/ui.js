@@ -234,8 +234,8 @@ export function fmtDuration(minutes) {
 export function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));
 }
-export function round1(n) {
-  return Math.round(Number(n) * 10) / 10;
+export function round2(n) {
+  return Number(Number(n).toFixed(2));
 }
 export function sum(arr) {
   return arr.reduce((a, b) => a + (Number(b) || 0), 0);

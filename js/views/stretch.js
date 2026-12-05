@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261202072147';
+import { getState, update } from '../store.js?v=20261205055115';
 import {
   $,
   $$,
@@ -12,15 +12,16 @@ import {
   fmtDate,
   relativeDay,
   parseISO,
-} from '../ui.js?v=20261202072147';
+  round2,
+} from '../ui.js?v=20261205055115';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekNumberForKey,
   shiftWeekKey,
   programStartsIn,
-} from '../program.js?v=20261202072147';
-import { mobilityChart } from '../charts.js?v=20261202072147';
+} from '../program.js?v=20261205055115';
+import { mobilityChart } from '../charts.js?v=20261205055115';
 
 const TRACKS = {
   stretch: {
@@ -48,7 +49,7 @@ const TRACKS = {
 function targetFor(state, track) {
   const meta = TRACKS[track];
   const value = Number(state.settings?.[meta.setting]);
-  return Number.isFinite(value) && value > 0 ? Math.round(value) : meta.defaultTarget;
+  return Number.isFinite(value) && value > 0 ? round2(value) : meta.defaultTarget;
 }
 
 function logsFor(state, track) {
@@ -131,7 +132,7 @@ function trackCard(state, track, days, today, preStart) {
   const target = targetFor(state, track);
   const done = logsInWeek(state, currentWeekKey(), track).length;
   const doneToday = hasLog(state, today, track);
-  const remaining = Math.max(0, target - done);
+  const remaining = Math.max(0, round2(target - done));
   const percent = target > 0 ? Math.min(100, Math.round((done / target) * 100)) : 0;
   return `
     <article class="card track-card track-${meta.tone}">
@@ -299,11 +300,11 @@ export function render(root) {
       <div class="form-grid">
         <div class="field">
           <label for="stretch-target">Stretch sessions per week</label>
-          <input class="input" id="stretch-target" type="number" min="1" max="21" step="1" value="${stretchTarget}" />
+          <input class="input" id="stretch-target" type="number" inputmode="decimal" min="1" max="21" step="0.01" value="${stretchTarget}" />
         </div>
         <div class="field">
           <label for="core-target">Core sessions per week</label>
-          <input class="input" id="core-target" type="number" min="1" max="21" step="1" value="${coreTarget}" />
+          <input class="input" id="core-target" type="number" inputmode="decimal" min="1" max="21" step="0.01" value="${coreTarget}" />
         </div>
       </div>
       <p class="tiny faint mt-3" style="line-height:1.6">
@@ -387,20 +388,17 @@ export function render(root) {
     btn.addEventListener('click', () => toggleTrack(btn.dataset.trackDay, btn.dataset.date));
   });
 
-  $('#stretch-target').addEventListener('change', (e) => {
-    const value = Math.max(1, Math.min(21, Math.round(Number(e.target.value) || 5)));
-    update((s) => {
-      s.settings.stretchPerWeek = value;
+  for (const [track, meta] of Object.entries(TRACKS)) {
+    $(`#${track}-target`, root).addEventListener('change', ({ target }) => {
+      if (!target.value || !target.checkValidity()) {
+        target.value = targetFor(getState(), track);
+        toast('Enter a target from 1 to 21 with up to two decimals', 'error');
+        return;
+      }
+      update((s) => { s.settings[meta.setting] = target.valueAsNumber; });
+      toast(`${meta.label} target updated`);
     });
-    toast('Stretch target updated');
-  });
-  $('#core-target').addEventListener('change', (e) => {
-    const value = Math.max(1, Math.min(21, Math.round(Number(e.target.value) || 3)));
-    update((s) => {
-      s.settings.corePerWeek = value;
-    });
-    toast('Core target updated');
-  });
+  }
 
   $$('[data-note-track]', root).forEach((btn) => {
     btn.addEventListener('click', () => {

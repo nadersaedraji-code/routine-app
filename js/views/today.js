@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261202072147';
+import { getState, update } from '../store.js?v=20261205055115';
 import {
   $,
   $$,
@@ -17,7 +17,8 @@ import {
   activityRings,
   animateDash,
   badge,
-} from '../ui.js?v=20261202072147';
+  round2,
+} from '../ui.js?v=20261205055115';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -26,7 +27,7 @@ import {
   todayIndexInWeek,
   programStartsIn,
   programStartKey,
-} from '../program.js?v=20261202072147';
+} from '../program.js?v=20261205055115';
 
 function launchDial(startDate, upcoming) {
   return `<div class="poster-art launch-art">
@@ -290,7 +291,7 @@ export function render(root) {
             <div class="small muted mt-2">${
               stretchCount >= stretchTarget
                 ? 'Weekly target reached.'
-                : `${stretchTarget - stretchCount} session${
+                 : `${round2(stretchTarget - stretchCount)} session${
                     stretchTarget - stretchCount === 1 ? '' : 's'
                   } left this week.`
             }</div>

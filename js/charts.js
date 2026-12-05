@@ -7,8 +7,8 @@ import {
   clockToAxis,
   timeToMin,
   fmtDate,
-  round1,
-} from './ui.js?v=20261202072147';
+  round2,
+} from './ui.js?v=20261205055115';
 
 const FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -266,7 +266,7 @@ export function exerciseChart(canvas, { exercise, logs }) {
       return weights.length ? Math.max(...weights) : 0;
     });
     const volume = logs.map((log) =>
-      round1((log.sets || []).reduce((a, s) => a + (Number(s.reps) || 0) * (Number(s.weight) || 0), 0))
+      round2((log.sets || []).reduce((a, s) => a + (Number(s.reps) || 0) * (Number(s.weight) || 0), 0))
     );
     return mount(canvas, {
       type: 'bar',
@@ -345,7 +345,7 @@ export function exerciseChart(canvas, { exercise, logs }) {
     const pace = logs.map((l) => {
       const d = Number(l.distanceKm) || 0;
       const m = Number(l.durationMin) || 0;
-      return d > 0 && m > 0 ? round1(m / d) : null;
+      return d > 0 && m > 0 ? round2(m / d) : null;
     });
     const hasDistance = distance.some((d) => d > 0);
     const hasPace = pace.some((p) => p != null);
