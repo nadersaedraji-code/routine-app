@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261209055620';
+import { getState, update } from '../store.js?v=20261209061640';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   fmtDate,
   relativeDay,
   round2,
-} from '../ui.js?v=20261209055620';
+} from '../ui.js?v=20261209061640';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,15 +21,8 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261209055620';
-import { destroyCharts, exerciseChart } from '../charts.js?v=20261209055620';
-import {
-  render as renderWeight,
-  weightSummary,
-  weightSparkline,
-  formatWeight,
-} from './weight.js?v=20261209055620';
-
+} from '../program.js?v=20261209061640';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261209061640';
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
   bodyweight: { label: 'Bodyweight', icon: 'walking', cls: 'green' },
@@ -237,10 +230,6 @@ function posterSpark(values) {
 
 /* ---------------- entry ---------------- */
 export function render(root, param) {
-  if (param === 'weight') {
-    renderWeight(root);
-    return;
-  }
   if (param) {
     renderDetail(root, param);
     return;
@@ -272,34 +261,6 @@ export function render(root, param) {
     const set = new Set(weekDaysForKey(key));
     weeklyCounts.push(state.exerciseLogs.filter((l) => set.has(l.date)).length);
   }
-  const weight = weightSummary(state);
-  const weightTeaser = `
-    <a class="card weight-teaser" href="#/sport/weight">
-      <div class="weight-teaser-icon">${icon('scale')}</div>
-      <div class="weight-teaser-copy">
-        <div class="weight-teaser-eyebrow">Body metrics</div>
-        <div class="weight-teaser-title">Body weight</div>
-        <div class="weight-teaser-meta">${
-          weight.current
-            ? weight.goal
-              ? weight.reached
-                ? 'Goal reached'
-                : `${formatWeight(weight.toGo)} kg to goal`
-              : 'No target set'
-            : 'Log your first weigh-in'
-        }</div>
-      </div>
-      <div class="weight-teaser-value">${
-        weight.current
-          ? `${formatWeight(weight.current.weight)}<em>kg</em>`
-          : `<span class="weight-teaser-empty">—</span>`
-      }</div>
-      <div class="weight-teaser-spark">${
-        weight.current ? weightSparkline(weight.logs, weight.goal) : ''
-      }</div>
-      <span class="weight-teaser-cta">Open log ${icon('right')}</span>
-    </a>`;
-
   root.innerHTML = `
     <section class="poster poster-sport">
       <div class="poster-body">
@@ -335,8 +296,6 @@ export function render(root, param) {
         <div class="poster-stat"><b>${volumeLabel}<em> kg</em></b><span>Volume</span></div>
       </div>
     </section>
-
-    ${weightTeaser}
 
     <div id="sport-content"></div>
   `;
