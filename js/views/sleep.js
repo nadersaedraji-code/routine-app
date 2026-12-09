@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261205055115';
+import { getState, update } from '../store.js?v=20261209055620';
 import {
   $,
   $$,
@@ -9,12 +9,12 @@ import {
   formModal,
   emptyState,
   badge,
-  progressRing,
   todayISO,
   isoDate,
   addDays,
   sleepTimesForDate,
   parseISO,
+  startOfWeek,
   timeToMin,
   minToTime,
   clockToAxis,
@@ -23,9 +23,9 @@ import {
   fmtDate,
   mean,
   fmtDuration,
-} from '../ui.js?v=20261205055115';
-import { sleepChart } from '../charts.js?v=20261205055115';
-import { sleepStreak } from '../sleep-streak.js?v=20261205055115';
+} from '../ui.js?v=20261209055620';
+import { destroyCharts, sleepChart } from '../charts.js?v=20261209055620';
+import { sleepStreak } from '../sleep-streak.js?v=20261209055620';
 
 const streakStatus = {
   hit: ['flame', 'Wake-up target met'],
@@ -45,36 +45,19 @@ function avgClock(entries, key) {
   return axisToClock(mean(vals));
 }
 
-function lastNDates(n) {
-  return Array.from({ length: n }, (_, i) => isoDate(addDays(new Date(), -(n - 1 - i))));
-}
-
 function nightLabel(date, log) {
   return fmtDate(log.bed ? isoDate(addDays(parseISO(date), -1)) : date, 'medium');
 }
 
-function statDeltaHtml(actual, target) {
-  if (actual == null) {
-    return `<div class="stat-value">—</div><div class="stat-label">vs goal</div>`;
-  }
-  const info = deltaInfo(actual, target);
-  const sign = info.diff > 0 ? '+' : '';
-  const value = info.abs < 1 ? 'On time' : `${sign}${Math.round(info.diff)}m`;
-  return `<div class="stat-value" style="color:var(--${info.tone});font-size:22px">${value}</div>
-    <div class="stat-label">vs ${minToTime(target)} goal</div>`;
+function sleepMinutes(log) {
+  const wake = timeToMin(log?.wake);
+  const bed = timeToMin(log?.bed);
+  return wake != null && bed != null ? (wake - bed + 1440) % 1440 : null;
 }
 
-export function render(root) {
+export function render(root, requestedWeek) {
+  requestedWeek ??= root.querySelector('[data-sleep-week]')?.dataset.sleepWeek;
   const state = getState();
-  const dates30 = lastNDates(30);
-  const entries7 = lastNDates(7)
-    .map((d) => sleepTimesForDate(state.sleepLogs, d))
-    .filter((e) => e.wake || e.bed);
-  const entries30 = dates30
-    .map((d) => sleepTimesForDate(state.sleepLogs, d))
-    .filter((e) => e.wake || e.bed);
-  const wakeAvg = avgClock(entries7, 'wake');
-  const bedAvg = avgClock(entries7, 'bed');
   const wakeTarget = timeToMin(state.settings.wakeTarget) ?? 7 * 60;
   const bedTarget = timeToMin(state.settings.bedTarget) ?? 23 * 60;
   const today = todayISO();
@@ -82,17 +65,7 @@ export function render(root) {
   const todayLog = state.sleepLogs[today] || {};
   const tomorrow = isoDate(addDays(parseISO(today), 1));
   const tonightLog = state.sleepLogs[tomorrow] || {};
-  const todayWake = todayLog.wake ? timeToMin(todayLog.wake) : null;
-  const todayBed = todayLog.bed ? timeToMin(todayLog.bed) : null;
-  const todaySleepMinutes =
-    todayWake != null && todayBed != null ? (todayWake - todayBed + 1440) % 1440 : null;
-  const wakeGoal = wakeAvg != null ? deltaInfo(wakeAvg, wakeTarget) : null;
-  const bedGoal = bedAvg != null ? deltaInfo(bedAvg, bedTarget) : null;
-  const deltaText = (info) => {
-    if (!info) return '—';
-    if (info.abs < 1) return 'On time';
-    return `${info.diff > 0 ? '+' : ''}${Math.round(info.diff)} min`;
-  };
+  const todaySleepMinutes = sleepMinutes(todayLog);
   const moonId = `moon${Math.random().toString(36).slice(2, 7)}`;
   const moonSvg = `<svg class="moon-art" viewBox="0 0 200 200" aria-hidden="true">
     <defs>
@@ -123,6 +96,19 @@ export function render(root) {
   const sortedLogs = Object.keys(state.sleepLogs)
     .filter((d) => state.sleepLogs[d] && (state.sleepLogs[d].wake || state.sleepLogs[d].bed))
     .sort((a, b) => (a < b ? 1 : -1));
+  const currentWeek = isoDate(startOfWeek(parseISO(today)));
+  const oldest = sortedLogs.at(-1);
+  const earliest = oldest && state.sleepLogs[oldest].bed ? isoDate(addDays(parseISO(oldest), -1)) : oldest;
+  const firstWeek = earliest && earliest < currentWeek ? isoDate(startOfWeek(parseISO(earliest))) : currentWeek;
+  const week = requestedWeek && requestedWeek >= firstWeek && requestedWeek <= currentWeek ? requestedWeek : currentWeek;
+  const weekDates = Array.from({ length: 7 }, (_, i) => isoDate(addDays(parseISO(week), i)));
+  const weekEntries = weekDates.map((date) => date <= today ? sleepTimesForDate(state.sleepLogs, date) : {});
+  const durations = weekDates.filter((date) => date <= today)
+    .map((date) => sleepMinutes(state.sleepLogs[date]))
+    .filter((value) => value != null);
+  const wakeAvg = avgClock(weekEntries, 'wake');
+  const bedAvg = avgClock(weekEntries, 'bed');
+  const hasWeekData = weekEntries.some((entry) => entry.wake || entry.bed);
 
   root.innerHTML = `
     <section class="poster poster-sleep">
@@ -152,16 +138,30 @@ export function render(root) {
              : `<div class="sleep-duration-label">${todayLog.wake ? 'Wake-up logged' : 'Log your wake-up'}</div>`
         }
       </div>
-      <div class="poster-stats">
-        <div class="poster-stat"><b>${wakeAvg != null ? minToTime(wakeAvg) : '—'}</b><span>Average wake time</span></div>
-        <div class="poster-stat"><b>${bedAvg != null ? minToTime(bedAvg) : '—'}</b><span>Average bedtime</span></div>
-        <div class="poster-stat"><b class="tone-${wakeGoal ? wakeGoal.tone : ''}">${deltaText(
-    wakeGoal
-  )}</b><span>From wake target</span></div>
-        <div class="poster-stat"><b class="tone-${bedGoal ? bedGoal.tone : ''}">${deltaText(
-    bedGoal
-  )}</b><span>From bedtime target</span></div>
+    </section>
+
+    <section class="card tint-sleep" data-sleep-week="${week}" aria-labelledby="sleep-week-title">
+      <div class="card-head">
+        <h2 class="card-title sleep" id="sleep-week-title">${icon('chart')} Weekly sleep</h2>
+        <div class="row wrap sleep-week-nav" role="group" aria-label="Choose a sleep week">
+          <button type="button" class="icon-btn" data-sleep-week-step="-1" aria-label="Previous week" ${week <= firstWeek ? 'disabled' : ''}>${icon('left')}</button>
+          <span class="card-hint">${week === currentWeek ? 'This week · ' : ''}${fmtDate(week, 'short')} – ${fmtDate(weekDates[6], 'short')}</span>
+          <button type="button" class="icon-btn" data-sleep-week-step="1" aria-label="Next week" ${week >= currentWeek ? 'disabled' : ''}>${icon('right')}</button>
+        </div>
       </div>
+      <dl class="sleep-week-stats">
+        <div><dt>Average sleep</dt><dd>${durations.length ? fmtDuration(mean(durations)) : '—'}</dd></div>
+        <div><dt>Average bedtime</dt><dd>${bedAvg != null ? minToTime(bedAvg) : '—'}</dd></div>
+        <div><dt>Average wake-up</dt><dd>${wakeAvg != null ? minToTime(wakeAvg) : '—'}</dd></div>
+        <div><dt>Complete nights</dt><dd>${durations.length}</dd></div>
+      </dl>
+      <p class="tiny muted">Average sleep uses nights with both times logged, counted on the morning you woke up.</p>
+      ${hasWeekData
+        ? `<div class="chart-wrap sleep-chart-wrap mt-3">
+             <canvas id="sleep-chart" role="img" aria-label="This week’s bedtime and wake-up times. Tap a point to see its time. Dashed lines show your targets."></canvas>
+             <output id="sleep-point-time" class="sleep-point-time" hidden></output>
+           </div>`
+        : emptyState({ iconName: 'moon', title: 'No sleep logged this week', text: 'Weekly averages will appear as you log bedtime and wake-up.' })}
     </section>
 
     <section class="card sleep-streak" aria-labelledby="sleep-streak-title">
@@ -199,25 +199,6 @@ export function render(root) {
       </ol>
       <p class="sleep-streak-key">${icon('flame')} Within 15 min of ${minToTime(wakeTarget)} <span>·</span> ${icon('moon')} Awaiting wake-up</p>
     </section>
-
-    <div class="card tint-sleep ${entries30.length ? '' : 'chart-card is-empty'}">
-      <div class="card-head">
-        <div class="card-title sleep">${icon('chart')} Sleep pattern</div>
-        <span class="card-hint">Last 30 days</span>
-      </div>
-      ${
-        entries30.length
-          ? `<div class="chart-wrap sleep-chart-wrap">
-               <canvas id="sleep-chart" role="img" aria-label="Bedtimes and wake times on their calendar dates over the last 30 days. Tap a point to see its time. Dashed lines show your targets."></canvas>
-               <output id="sleep-point-time" class="sleep-point-time" hidden></output>
-             </div>`
-          : emptyState({
-              iconName: 'moon',
-              title: 'No nights logged yet',
-              text: 'Your bedtime and wake time will appear here after your first entry.',
-            })
-      }
-    </div>
 
     <div class="grid-2">
       <div class="card">
@@ -286,7 +267,7 @@ export function render(root) {
           </div>
         </div>
         <p class="tiny faint mt-3" style="line-height:1.6">
-          Your averages use the last 7 nights. History shows how far each time was from its target.
+          History shows how far each time was from its target.
         </p>
         <div class="divider"></div>
         <div class="row wrap">
@@ -437,18 +418,26 @@ export function render(root) {
     btn.addEventListener('click', () => openEditor(btn.dataset.edit));
   });
 
-  if (entries30.length) {
+  $$('[data-sleep-week-step]', root).forEach((button) => {
+    button.addEventListener('click', () => {
+      const step = Number(button.dataset.sleepWeekStep);
+      destroyCharts();
+      render(root, isoDate(addDays(parseISO(week), step * 7)));
+      const next = $(`[data-sleep-week-step="${step}"]:not(:disabled)`, root)
+        || $('[data-sleep-week-step]:not(:disabled)', root);
+      next?.focus({ preventScroll: true });
+    });
+  });
+
+  if (hasWeekData) {
+    const series = (key) => weekEntries.map((entry) => {
+      const time = timeToMin(entry[key]);
+      return time == null ? null : clockToAxis(time);
+    });
     const chart = sleepChart($('#sleep-chart'), {
-      dates: dates30,
-      wake: dates30.map((d) => {
-        const log = state.sleepLogs[d];
-        const t = log && log.wake ? timeToMin(log.wake) : null;
-        return t == null ? null : clockToAxis(t);
-      }),
-      bed: dates30.map((d) => {
-        const t = timeToMin(sleepTimesForDate(state.sleepLogs, d).bed);
-        return t == null ? null : clockToAxis(t);
-      }),
+      dates: weekDates,
+      wake: series('wake'),
+      bed: series('bed'),
       wakeTarget: state.settings.wakeTarget,
       bedTarget: state.settings.bedTarget,
     });
