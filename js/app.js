@@ -1,19 +1,19 @@
-import { api } from './api.js?v=20261209061640';
-import { initStore, getState, subscribe, startSync } from './store.js?v=20261209061640';
-import { initCharts, destroyCharts } from './charts.js?v=20261209061640';
-import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261209061640';
+import { api } from './api.js?v=20261212085526';
+import { initStore, getState, subscribe, startSync } from './store.js?v=20261212085526';
+import { initCharts, destroyCharts } from './charts.js?v=20261212085526';
+import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261212085526';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekLabelForKey,
   todayIndexInWeek,
   programStartsIn,
-} from './program.js?v=20261209061640';
-import { render as renderToday } from './views/today.js?v=20261209061640';
-import { render as renderSleep } from './views/sleep.js?v=20261209061640';
-import { render as renderPlan } from './views/plan.js?v=20261209061640';
-import { render as renderSport } from './views/sport.js?v=20261209061640';
-import { render as renderStretch } from './views/stretch.js?v=20261209061640';
+} from './program.js?v=20261212085526';
+import { render as renderToday } from './views/today.js?v=20261212085526';
+import { render as renderSleep } from './views/sleep.js?v=20261212085526';
+import { render as renderPlan } from './views/plan.js?v=20261212085526';
+import { render as renderSport } from './views/sport.js?v=20261212085526';
+import { render as renderStretch } from './views/stretch.js?v=20261212085526';
 
 const NAV = [
   { name: 'today', label: 'Today', icon: 'today', href: '#/today', title: 'Today' },
@@ -80,7 +80,7 @@ function buildShell() {
 
       <main class="main">
         <header class="daily-masthead">
-          <span class="masthead-brand"><img src="./icons/icon.svg?v=20261209061640" alt="" width="24" height="24" /> Better <span id="section-label"></span></span>
+          <span class="masthead-brand"><img src="./icons/icon.svg?v=20261212085526" alt="" width="24" height="24" /> Better <span id="section-label"></span></span>
           <span class="masthead-tools">
             <span id="masthead-note"></span>
             <label class="theme-control">
@@ -179,10 +179,6 @@ function renderRoute() {
     return;
   }
   const { name, param } = parseHash();
-  if (name === 'sport' && param === 'weight') {
-    location.replace('#/sport');
-    return;
-  }
   const view = $('#view');
   if (!view) return;
 
@@ -194,7 +190,7 @@ function renderRoute() {
   updateNav(name);
   const navItem = NAV.find((n) => n.name === name);
   document.documentElement.dataset.section = name;
-  $('#section-label').textContent = navItem.label;
+  $('#section-label').textContent = name === 'sport' && param === 'weight' ? 'Body weight' : navItem.label;
   document.title = navItem ? `${navItem.title} · Better` : 'Better';
   const note = $('#masthead-note');
   renderedDate = todayISO();
