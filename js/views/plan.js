@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261212085526';
+import { getState, update } from '../store.js?v=20261215105912';
 import {
   $,
   $$,
@@ -12,7 +12,7 @@ import {
   todayISO,
   fmtDate,
   parseISO,
-} from '../ui.js?v=20261212085526';
+} from '../ui.js?v=20261215105912';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,8 +21,8 @@ import {
   isFirstWeek,
   programStartKey,
   programStartsIn,
-} from '../program.js?v=20261212085526';
-import { bindPlanDrag } from '../plan-drag.js?v=20261212085526';
+} from '../program.js?v=20261215105912';
+import { bindPlanDrag } from '../plan-drag.js?v=20261215105912';
 
 let planWeek = null;
 
