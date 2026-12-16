@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261216085755';
+import { getState, update } from '../store.js?v=20261216090455';
 import {
   $,
   $$,
@@ -22,14 +22,14 @@ import {
   fmtDate,
   mean,
   fmtDuration,
-} from '../ui.js?v=20261216085755';
-import { destroyCharts, sleepChart } from '../charts.js?v=20261216085755';
-import { sleepStreak } from '../sleep-streak.js?v=20261216085755';
+} from '../ui.js?v=20261216090455';
+import { destroyCharts, sleepChart } from '../charts.js?v=20261216090455';
+import { sleepStreak } from '../sleep-streak.js?v=20261216090455';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekIndexForKey,
-} from '../program.js?v=20261216085755';
+} from '../program.js?v=20261216090455';
 
 const streakStatus = {
   hit: ['flame', 'Wake-up target met'],
@@ -122,7 +122,7 @@ export function render(root, requestedWeek) {
     <section class="poster poster-sleep">
       <div class="poster-body">
         <div class="poster-kicker">
-          <span>05 / Recovery</span>
+          <span>06 / Recovery</span>
         </div>
         <div class="poster-chips">
           <span class="glass-chip">Target ${escapeHtml(state.settings.bedTarget)}–${escapeHtml(state.settings.wakeTarget)}</span>

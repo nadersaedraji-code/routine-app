@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261216085755';
+import { getState, update } from '../store.js?v=20261216090455';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   fmtDate,
   relativeDay,
   round2,
-} from '../ui.js?v=20261216085755';
+} from '../ui.js?v=20261216090455';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,14 +21,14 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261216085755';
-import { destroyCharts, exerciseChart } from '../charts.js?v=20261216085755';
+} from '../program.js?v=20261216090455';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261216090455';
 import {
   render as renderWeight,
   weightSummary,
   weightSparkline,
   formatWeight,
-} from './weight.js?v=20261216085755';
+} from './weight.js?v=20261216090455';
 
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
@@ -304,7 +304,7 @@ export function render(root, param) {
     <section class="poster poster-sport">
       <div class="poster-body">
         <div class="poster-kicker">
-          <span>03 / Exercise log</span>
+          <span>04 / Exercise log</span>
         </div>
         <div class="poster-chips">
           <span class="glass-chip">${escapeHtml(weekLabel.range)}</span>

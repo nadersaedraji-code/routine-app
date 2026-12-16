@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261216085755';
+import { getState, update } from '../store.js?v=20261216090455';
 import {
   $,
   $$,
@@ -12,7 +12,7 @@ import {
   todayISO,
   fmtDate,
   clamp,
-} from '../ui.js?v=20261216085755';
+} from '../ui.js?v=20261216090455';
 
 const GROUP_TONES = [
   { id: 'jade', label: 'Jade' },
@@ -223,7 +223,7 @@ export function render(root) {
       <section class="poster poster-tasks">
         <div class="poster-body">
           <div class="poster-kicker">
-            <span>06 / Focus &amp; Lists</span>
+            <span>03 / Focus &amp; Lists</span>
           </div>
           <div class="poster-chips">
             <span class="glass-chip">${focusedGroup ? escapeHtml(focusedGroup.name) : `${groups.length} ${groups.length === 1 ? 'list' : 'lists'}`}</span>
