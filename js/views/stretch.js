@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261216090455';
+import { getState, update } from '../store.js?v=20261216091244';
 import {
   $,
   $$,
@@ -13,15 +13,15 @@ import {
   relativeDay,
   parseISO,
   round2,
-} from '../ui.js?v=20261216090455';
+} from '../ui.js?v=20261216091244';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekNumberForKey,
   shiftWeekKey,
   programStartsIn,
-} from '../program.js?v=20261216090455';
-import { mobilityChart } from '../charts.js?v=20261216090455';
+} from '../program.js?v=20261216091244';
+import { mobilityChart } from '../charts.js?v=20261216091244';
 
 const TRACKS = {
   stretch: {
@@ -222,7 +222,7 @@ export function render(root) {
     <section class="poster poster-stretch poster-duo">
       <div class="poster-body">
         <div class="poster-kicker">
-          <span>05 / Mobility &amp; stability</span>
+          <span>04 / Mobility &amp; stability</span>
         </div>
         <div class="poster-chips">
           <span class="glass-chip">Week ${weekNum}</span>

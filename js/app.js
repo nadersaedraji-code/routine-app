@@ -1,28 +1,28 @@
-import { api } from './api.js?v=20261216090455';
-import { initStore, getState, subscribe, startSync } from './store.js?v=20261216090455';
-import { initCharts, destroyCharts } from './charts.js?v=20261216090455';
-import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261216090455';
+import { api } from './api.js?v=20261216091244';
+import { initStore, getState, subscribe, startSync } from './store.js?v=20261216091244';
+import { initCharts, destroyCharts } from './charts.js?v=20261216091244';
+import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261216091244';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekLabelForKey,
   todayIndexInWeek,
   programStartsIn,
-} from './program.js?v=20261216090455';
-import { render as renderToday } from './views/today.js?v=20261216090455';
-import { render as renderSleep } from './views/sleep.js?v=20261216090455';
-import { render as renderPlan } from './views/plan.js?v=20261216090455';
-import { render as renderSport } from './views/sport.js?v=20261216090455';
-import { render as renderStretch } from './views/stretch.js?v=20261216090455';
-import { render as renderTasks } from './views/tasks.js?v=20261216090455';
+} from './program.js?v=20261216091244';
+import { render as renderToday } from './views/today.js?v=20261216091244';
+import { render as renderSleep } from './views/sleep.js?v=20261216091244';
+import { render as renderPlan } from './views/plan.js?v=20261216091244';
+import { render as renderSport } from './views/sport.js?v=20261216091244';
+import { render as renderStretch } from './views/stretch.js?v=20261216091244';
+import { render as renderTasks } from './views/tasks.js?v=20261216091244';
 
 const NAV = [
   { name: 'today', label: 'Today', icon: 'today', href: '#/today', title: 'Today' },
   { name: 'plan', label: 'Plan', icon: 'calendar', href: '#/plan', title: 'Weekly plan' },
-  { name: 'tasks', label: 'Tasks', icon: 'layers', href: '#/tasks', title: 'Tasks' },
   { name: 'sport', label: 'Training', icon: 'dumbbell', href: '#/sport', title: 'Training' },
   { name: 'stretch', label: 'Stretch', icon: 'stretch', href: '#/stretch', title: 'Stretch & core' },
   { name: 'sleep', label: 'Sleep', icon: 'moon', href: '#/sleep', title: 'Sleep & wake' },
+  { name: 'tasks', label: 'Tasks', icon: 'layers', href: '#/tasks', title: 'Tasks' },
 ];
 
 const VIEWS = {
@@ -83,7 +83,7 @@ function buildShell() {
 
       <main class="main">
         <header class="daily-masthead">
-          <span class="masthead-brand"><img src="./icons/icon.svg?v=20261216090455" alt="" width="24" height="24" /> Better <span id="section-label"></span></span>
+          <span class="masthead-brand"><img src="./icons/icon.svg?v=20261216091244" alt="" width="24" height="24" /> Better <span id="section-label"></span></span>
           <span class="masthead-tools">
             <span id="masthead-note"></span>
             <label class="theme-control">
