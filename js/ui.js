@@ -55,6 +55,10 @@ const PATHS = {
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/>',
   walking:
     '<circle cx="13" cy="4.5" r="1.8"/><path d="M11 8.5 9 13l2.5 2 .8 5.5M15 8.5l1.5 4.5-2 3M7 21l2.5-6M17 21l-1-4.5"/>',
+  tasks:
+    '<path d="m3.5 7 2 2 3.5-3.5M12 7h8.5M3.5 12.5l2 2 3.5-3.5M12 12.5h8.5M3.5 18l2 2 3.5-3.5M12 18h8.5"/>',
+  layers:
+    '<path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
 };
 
 export function icon(name, cls = '') {

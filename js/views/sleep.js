@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261215110441';
+import { getState, update } from '../store.js?v=20261216085755';
 import {
   $,
   $$,
@@ -14,7 +14,6 @@ import {
   addDays,
   sleepTimesForDate,
   parseISO,
-  startOfWeek,
   timeToMin,
   minToTime,
   clockToAxis,
@@ -23,9 +22,14 @@ import {
   fmtDate,
   mean,
   fmtDuration,
-} from '../ui.js?v=20261215110441';
-import { destroyCharts, sleepChart } from '../charts.js?v=20261215110441';
-import { sleepStreak } from '../sleep-streak.js?v=20261215110441';
+} from '../ui.js?v=20261216085755';
+import { destroyCharts, sleepChart } from '../charts.js?v=20261216085755';
+import { sleepStreak } from '../sleep-streak.js?v=20261216085755';
+import {
+  currentWeekKey,
+  weekDaysForKey,
+  weekIndexForKey,
+} from '../program.js?v=20261216085755';
 
 const streakStatus = {
   hit: ['flame', 'Wake-up target met'],
@@ -96,12 +100,16 @@ export function render(root, requestedWeek) {
   const sortedLogs = Object.keys(state.sleepLogs)
     .filter((d) => state.sleepLogs[d] && (state.sleepLogs[d].wake || state.sleepLogs[d].bed))
     .sort((a, b) => (a < b ? 1 : -1));
-  const currentWeek = isoDate(startOfWeek(parseISO(today)));
+  const currentWeek = currentWeekKey(parseISO(today));
   const oldest = sortedLogs.at(-1);
   const earliest = oldest && state.sleepLogs[oldest].bed ? isoDate(addDays(parseISO(oldest), -1)) : oldest;
-  const firstWeek = earliest && earliest < currentWeek ? isoDate(startOfWeek(parseISO(earliest))) : currentWeek;
-  const week = requestedWeek && requestedWeek >= firstWeek && requestedWeek <= currentWeek ? requestedWeek : currentWeek;
-  const weekDates = Array.from({ length: 7 }, (_, i) => isoDate(addDays(parseISO(week), i)));
+  const firstWeek = earliest ? currentWeekKey(parseISO(earliest)) : currentWeek;
+  const week = requestedWeek
+    && weekIndexForKey(requestedWeek) >= weekIndexForKey(firstWeek)
+    && requestedWeek <= currentWeek
+    ? requestedWeek
+    : currentWeek;
+  const weekDates = weekDaysForKey(week);
   const weekEntries = weekDates.map((date) => date <= today ? sleepTimesForDate(state.sleepLogs, date) : {});
   const durations = weekDates.filter((date) => date <= today)
     .map((date) => sleepMinutes(state.sleepLogs[date]))
