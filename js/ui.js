@@ -59,6 +59,8 @@ const PATHS = {
     '<path d="m3.5 7 2 2 3.5-3.5M12 7h8.5M3.5 12.5l2 2 3.5-3.5M12 12.5h8.5M3.5 18l2 2 3.5-3.5M12 18h8.5"/>',
   layers:
     '<path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
+  grip:
+    '<circle cx="9" cy="6" r="1.35" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.35" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.35" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.35" fill="currentColor" stroke="none"/>',
 };
 
 export function icon(name, cls = '') {

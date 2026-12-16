@@ -401,6 +401,97 @@
   opacity: 1;
 }
 
+/* ---------- Reorder Grips & Drag State ---------- */
+.task-grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  min-height: 28px;
+  margin: 0 -3px 0 -5px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.task-grip svg {
+  width: 15px;
+  height: 15px;
+}
+.task-grip:hover {
+  opacity: 0.9;
+  background: var(--surface-3);
+  color: var(--tone, var(--accent));
+}
+.task-grip:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--tone, var(--accent));
+  outline-offset: 1px;
+}
+.task-item:hover .task-grip,
+.task-group:hover .task-grip {
+  opacity: 0.7;
+}
+.task-group-grip {
+  margin: 1px -5px 0 -6px;
+  min-height: 26px;
+}
+.task-item.is-placeholder,
+.task-group.is-placeholder {
+  background: transparent;
+  opacity: 0.4;
+  box-shadow: none;
+  transition: none;
+}
+.task-item.is-placeholder {
+  border-style: dashed;
+  border-color: var(--tone-border, var(--border-strong));
+}
+.task-group.is-placeholder {
+  border-color: var(--tone-border, var(--border));
+}
+.task-drag-ghost {
+  position: fixed;
+  z-index: 70;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0.98;
+  background: var(--surface);
+  transform-origin: 50% 18%;
+  box-shadow: 0 30px 60px -30px rgba(16, 34, 29, 0.6), 0 0 0 1px var(--tone-border, transparent);
+  will-change: transform;
+}
+body.task-reordering {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+body.task-reordering .task-item,
+body.task-reordering .task-group {
+  transition: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .task-row-top,
+  .task-group-head {
+    cursor: grab;
+  }
+  .task-row-top button,
+  .task-row-top .check,
+  .task-group-head button {
+    cursor: pointer;
+  }
+  body.task-reordering,
+  body.task-reordering .task-row-top,
+  body.task-reordering .task-group-head {
+    cursor: grabbing;
+  }
+}
+
 /* ---------- Aesthetic Inline Progress Instrument ---------- */
 .task-progress-row {
   display: flex;
@@ -688,6 +779,13 @@ html[data-theme="dark"] .task-quick-submit:hover {
 html[data-theme="dark"] .task-slider-thumb {
   background: #172424;
 }
+html[data-theme="dark"] .task-item.is-dragging,
+html[data-theme="dark"] .task-group.is-dragging {
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.72), 0 0 0 1px var(--tone-border, transparent);
+}
+html[data-theme="dark"] .task-drag-ghost {
+  box-shadow: 0 30px 60px -26px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--tone-border, transparent);
+}
 
 /* ---------- Mobile Responsive ---------- */
 @media (max-width: 720px) {
@@ -713,6 +811,21 @@ html[data-theme="dark"] .task-slider-thumb {
   }
   .task-done-meta {
     padding-left: 34px;
+  }
+  .task-grip {
+    width: 24px;
+    min-height: 34px;
+    margin-left: -7px;
+    margin-right: -2px;
+    opacity: 0.55;
+  }
+  .task-grip svg {
+    width: 16px;
+    height: 16px;
+  }
+  .task-group-grip {
+    min-height: 30px;
+    margin-top: 0;
   }
   .task-actions {
     opacity: 1;

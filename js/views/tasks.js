@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261216091244';
+import { getState, update } from '../store.js?v=20261216093628';
 import {
   $,
   $$,
@@ -12,7 +12,8 @@ import {
   todayISO,
   fmtDate,
   clamp,
-} from '../ui.js?v=20261216091244';
+} from '../ui.js?v=20261216093628';
+import { bindTaskDrag } from '../task-drag.js?v=20261216093628';
 
 const GROUP_TONES = [
   { id: 'jade', label: 'Jade' },
@@ -87,6 +88,9 @@ function renderTaskRow(group, task, today) {
   return `
     <div class="task-item ${task.done ? 'is-done' : ''}" data-task-id="${escapeHtml(task.id)}" data-group-id="${escapeHtml(group.id)}">
       <div class="task-row-top">
+        ${task.done ? '' : `<button type="button" class="task-grip"
+          data-drag-handle="task" data-drag-id="${escapeHtml(task.id)}"
+          title="Drag to reorder" aria-label="Reorder ${escapeHtml(task.title)}">${icon('grip')}</button>`}
         <button type="button" class="check ${task.done ? 'on' : ''}"
           data-task-toggle="${escapeHtml(task.id)}" data-group="${escapeHtml(group.id)}"
           aria-pressed="${task.done}"
@@ -130,7 +134,7 @@ function renderTaskRow(group, task, today) {
     </div>`;
 }
 
-function renderGroupCard(group, today, focused) {
+function renderGroupCard(group, today, focused, sortable) {
   const tasks = Array.isArray(group.tasks) ? group.tasks : [];
   const active = tasks.filter((t) => !t.done);
   const completed = tasks.filter((t) => t.done);
@@ -144,6 +148,9 @@ function renderGroupCard(group, today, focused) {
     <article class="card task-group tone-${tone} ${focused ? 'is-focused' : ''}" data-group-card="${escapeHtml(group.id)}">
       <div class="task-group-head">
         <div class="task-group-title-wrap">
+          ${sortable ? `<button type="button" class="task-grip task-group-grip"
+            data-drag-handle="group" data-drag-id="${escapeHtml(group.id)}"
+            title="Drag to reorder this list" aria-label="Reorder list ${escapeHtml(group.name)}">${icon('grip')}</button>` : ''}
           <span class="task-group-dot" aria-hidden="true"></span>
           <div>
             <h2 class="task-group-name">${escapeHtml(group.name)}</h2>
@@ -275,7 +282,7 @@ export function render(root) {
         </div>
 
         <div class="task-board ${focusedGroup ? 'is-single' : ''}">
-          ${visibleGroups.map((group) => renderGroupCard(group, today, Boolean(focusedGroup))).join('')}
+          ${visibleGroups.map((group) => renderGroupCard(group, today, Boolean(focusedGroup), visibleGroups.length > 1)).join('')}
         </div>
       ` : `
         <div class="card">
@@ -495,6 +502,30 @@ export function render(root) {
       });
       toast('List deleted');
     });
+  });
+
+  /* drag to reorder lists and the tasks inside them */
+  bindTaskDrag($('.task-board', root), {
+    onReorderTasks: (list, ids) => {
+      const groupId = list.closest('[data-group-card]')?.dataset.groupCard;
+      if (!groupId) return;
+      update((s) => {
+        const group = normalizeGroups(s).find((g) => g.id === groupId);
+        if (!group || !Array.isArray(group.tasks)) return;
+        const byId = new Map(group.tasks.map((task) => [task.id, task]));
+        const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+        const rest = group.tasks.filter((task) => !ids.includes(task.id));
+        group.tasks = [...ordered, ...rest];
+      });
+    },
+    onReorderGroups: (board, ids) => {
+      update((s) => {
+        const groups = normalizeGroups(s);
+        const byId = new Map(groups.map((group) => [group.id, group]));
+        const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+        if (ordered.length === groups.length) s.taskGroups = ordered;
+      });
+    },
   });
 }
 
