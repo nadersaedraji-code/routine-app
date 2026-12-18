@@ -1,10 +1,10 @@
 /**
  * Program weeks: the training program starts on a fixed date (default
- * 2026-12-16, Wednesday) and every week is a 7-day block from that day.
+ * 2026-12-19, Saturday) and every week is a 7-day block from that day.
  */
-import { getState } from './store.js?v=20261216093628';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261216093628';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261216093628';
+import { getState } from './store.js?v=20261218103945';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261218103945';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261218103945';
 export { DEFAULT_PROGRAM_START };
 
 export function programStartKey() {
