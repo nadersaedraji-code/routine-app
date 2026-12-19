@@ -365,8 +365,11 @@ html[data-theme] .sidebar-foot .btn {
   box-shadow: var(--shadow-soft);
 }
 html[data-theme] .sidebar-foot .btn:hover {
+  background: var(--surface);
+  color: var(--text);
   border-color: var(--border-strong);
-  background: var(--surface-2);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
 }
 html[data-theme] .sidebar-note {
   font-size: 10.5px;
@@ -615,7 +618,10 @@ html[data-theme] .view .poster-actions .poster-btn:not(.poster-btn-core):not(.is
   box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 #fff;
 }
 html[data-theme] .view .poster-actions .poster-btn:not(.poster-btn-core):not(.is-done):not(.poster-btn-done):hover {
-  background: #fffdf5;
+  background: linear-gradient(180deg, #faf6ea 0%, #ede3ca 100%);
+  color: #162a23;
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.56), inset 0 1px 0 #fff;
   transform: translateY(-1px);
 }
 html[data-theme] .view .poster-actions .poster-btn-ghost {
@@ -1092,9 +1098,13 @@ html[data-theme] .modal .btn-primary {
   border: 1px solid transparent;
   box-shadow: 0 4px 14px -6px rgba(16, 40, 32, 0.35);
 }
+html[data-theme] .btn-primary:hover,
 html[data-theme] .view .btn-primary:hover,
 html[data-theme] .modal .btn-primary:hover {
-  filter: brightness(1.08);
+  background: var(--key-surface);
+  color: var(--key-ink);
+  border-color: transparent;
+  box-shadow: 0 8px 20px -8px rgba(16, 40, 32, 0.42);
   transform: translateY(-1px);
 }
 html[data-theme] .view .btn-secondary,
@@ -1106,7 +1116,11 @@ html[data-theme] .modal .btn-secondary {
 }
 html[data-theme] .view .btn-secondary:hover,
 html[data-theme] .modal .btn-secondary:hover {
-  background: var(--surface-2);
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
 }
 html[data-theme] .view .btn-ghost {
   background: transparent;
@@ -1470,8 +1484,10 @@ html[data-theme] .view .weight-teaser-cta {
   color: var(--heading-ink);
 }
 html[data-theme] .view .weight-teaser-cta:hover {
-  border-color: var(--binding);
-  color: var(--binding);
+  background: var(--surface-2);
+  color: var(--heading-ink);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-soft);
 }
 
 html[data-theme] .view .exercise-grid {

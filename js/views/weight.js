@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261219123704';
+import { getState, update } from '../store.js?v=20261219124112';
 import {
   $,
   $$,
@@ -12,8 +12,8 @@ import {
   parseISO,
   relativeDay,
   uid,
-} from '../ui.js?v=20261219123704';
-import { weightChart } from '../charts.js?v=20261219123704';
+} from '../ui.js?v=20261219124112';
+import { weightChart } from '../charts.js?v=20261219124112';
 
 export function formatWeight(value) {
   const number = Number(value);
