@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261219130556';
+import { getState, update } from '../store.js?v=20261219130849';
 import {
   $,
   $$,
@@ -20,7 +20,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261219130556';
+} from '../ui.js?v=20261219130849';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -30,7 +30,7 @@ import {
   programStartsIn,
   programStartKey,
   challengeInfo,
-} from '../program.js?v=20261219130556';
+} from '../program.js?v=20261219130849';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -276,8 +276,7 @@ export function render(root) {
         </div>
         <div class="challenge-strip-meta">
           <span>Day 1 · ${escapeHtml(fmtDate(ch.startKey, 'short'))}</span>
-          <span>Day ${ch.totalDays} · ${escapeHtml(fmtDate(ch.endKey, 'short'))}</span>
-          <span class="challenge-test-tag">Test · ${escapeHtml(fmtDate(ch.testKey, 'short'))}</span>
+          <span class="challenge-test-tag">End · ${escapeHtml(fmtDate(ch.testKey, 'short'))}</span>
         </div>
       </section>
       <section class="week-atlas" aria-labelledby="atlas-title">
