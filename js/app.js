@@ -1,20 +1,20 @@
-import { api } from './api.js?v=20261219124112';
-import { initStore, getState, subscribe, startSync } from './store.js?v=20261219124112';
-import { initCharts, destroyCharts } from './charts.js?v=20261219124112';
-import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261219124112';
+import { api } from './api.js?v=20261219130001';
+import { initStore, getState, subscribe, startSync } from './store.js?v=20261219130001';
+import { initCharts, destroyCharts } from './charts.js?v=20261219130001';
+import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261219130001';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekLabelForKey,
   todayIndexInWeek,
   programStartsIn,
-} from './program.js?v=20261219124112';
-import { render as renderToday } from './views/today.js?v=20261219124112';
-import { render as renderSleep } from './views/sleep.js?v=20261219124112';
-import { render as renderPlan } from './views/plan.js?v=20261219124112';
-import { render as renderSport } from './views/sport.js?v=20261219124112';
-import { render as renderStretch } from './views/stretch.js?v=20261219124112';
-import { render as renderTasks } from './views/tasks.js?v=20261219124112';
+} from './program.js?v=20261219130001';
+import { render as renderToday } from './views/today.js?v=20261219130001';
+import { render as renderSleep } from './views/sleep.js?v=20261219130001';
+import { render as renderPlan } from './views/plan.js?v=20261219130001';
+import { render as renderSport } from './views/sport.js?v=20261219130001';
+import { render as renderStretch } from './views/stretch.js?v=20261219130001';
+import { render as renderTasks } from './views/tasks.js?v=20261219130001';
 
 const NAV = [
   { name: 'today', label: 'Today', icon: 'today', href: '#/today', title: 'Today' },
@@ -84,7 +84,7 @@ function buildShell() {
       <main class="main">
         <header class="daily-masthead">
           <div class="masthead-left">
-            <span class="masthead-brand"><img src="./icons/icon.svg?v=20261219124112" alt="" width="24" height="24" /> <span class="masthead-word">Better</span></span>
+            <span class="masthead-brand"><img src="./icons/icon.svg?v=20261219130001" alt="" width="24" height="24" /> <span class="masthead-word">Better</span></span>
             <span id="section-label"></span>
             <span id="masthead-note"></span>
           </div>

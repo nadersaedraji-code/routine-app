@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261219124112';
+import { getState, update } from '../store.js?v=20261219130001';
 import {
   $,
   $$,
@@ -6,7 +6,9 @@ import {
   escapeHtml,
   toast,
   confirmDialog,
+  formModal,
   emptyState,
+  uid,
   todayISO,
   sleepTimesForDate,
   fmtDate,
@@ -18,7 +20,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261219124112';
+} from '../ui.js?v=20261219130001';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -27,7 +29,84 @@ import {
   todayIndexInWeek,
   programStartsIn,
   programStartKey,
-} from '../program.js?v=20261219124112';
+  challengeInfo,
+} from '../program.js?v=20261219130001';
+
+const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
+
+function normalizeObjectives(state) {
+  if (!Array.isArray(state.objectives)) state.objectives = [];
+  return state.objectives;
+}
+
+function openObjectiveModal(existing = null) {
+  const currentCat = existing?.category || '';
+  formModal({
+    title: existing ? 'Edit 88-day objective' : 'New 88-day objective',
+    body: `
+      <div class="field">
+        <label for="obj-title">Objective</label>
+        <input class="input" id="obj-title" name="title" placeholder="e.g. Bench 90 kg for 5 reps"
+          value="${escapeHtml(existing?.title || '')}" maxlength="120" required />
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="obj-category">Category (optional)</label>
+          <select class="select" id="obj-category" name="category">
+            <option value="">None</option>
+            ${OBJECTIVE_CATEGORIES.map(
+              (cat) => `<option value="${escapeHtml(cat)}" ${cat === currentCat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label for="obj-target">Target / benchmark (optional)</label>
+          <input class="input" id="obj-target" name="target" placeholder="e.g. 76 kg, 5 km < 24m"
+            value="${escapeHtml(existing?.target || '')}" maxlength="60" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="obj-note">How you will test it (optional)</label>
+        <textarea class="input" id="obj-note" name="note" rows="2" placeholder="Criteria or notes for test day…">${escapeHtml(existing?.note || '')}</textarea>
+      </div>`,
+    submitText: existing ? 'Save objective' : 'Add objective',
+    onSubmit: (data) => {
+      const title = (data.title || '').trim();
+      if (!title) {
+        toast('Write down your objective first', 'error');
+        return false;
+      }
+      const category = OBJECTIVE_CATEGORIES.includes(data.category) ? data.category : '';
+      const target = (data.target || '').trim();
+      const note = (data.note || '').trim();
+      const now = new Date().toISOString();
+      update((s) => {
+        const list = normalizeObjectives(s);
+        if (existing) {
+          const item = list.find((x) => x.id === existing.id);
+          if (!item) return;
+          item.title = title;
+          item.category = category;
+          item.target = target;
+          item.note = note;
+          item.updatedAt = now;
+        } else {
+          list.push({
+            id: uid('obj'),
+            title,
+            category,
+            target,
+            note,
+            done: false,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+      });
+      toast(existing ? 'Objective updated' : 'Objective added');
+    },
+  });
+}
 
 function launchDial(startDate, upcoming) {
   return `<div class="poster-art launch-art">
@@ -68,6 +147,11 @@ export function render(root) {
   const startsIn = programStartsIn(now);
   const preStart = startsIn > 0;
   const startCopy = startsIn === 1 ? 'starts tomorrow' : `starts in ${startsIn} days`;
+  const ch = challengeInfo(now);
+  const objectives = normalizeObjectives(state);
+  const objDone = objectives.filter((o) => o.done).length;
+  const objTotal = objectives.length;
+  const objPct = objTotal ? Math.round((objDone / objTotal) * 100) : 0;
 
   const plan = state.plans[week] || [];
   const todaySessions = plan.filter((s) => Number(s.day) === todayIndex);
@@ -133,6 +217,7 @@ export function render(root) {
           <span class="glass-chip"><i class="live-dot"></i> ${
             preStart ? `Week ${weekNum} ${startCopy}` : `Week ${weekNum} · Day ${todayIndex + 1}`
           }</span>
+          <a class="glass-chip challenge-chip" href="#objectives-section" data-jump-objectives>${icon('target')} ${escapeHtml(ch.chipLabel)}</a>
         </div>
         <h1 class="poster-title">${preStart ? 'A fresh <em>start.</em>' : firstDay && launch ? 'Day <em>one.</em>' : 'Your day<em>.</em>'}</h1>
         <p class="poster-sub">${
@@ -172,6 +257,29 @@ export function render(root) {
         }</span></div>
         <div class="poster-stat"><b>${sleepMinutes != null ? fmtDuration(sleepMinutes) : '—'}</b><span>Last night’s sleep</span></div>
       </div>
+      <section class="challenge-strip" aria-label="88-day countdown">
+        <div class="challenge-strip-top">
+          <div class="challenge-strip-left">
+            <span class="challenge-kicker">${ch.totalDays}-day journey</span>
+            <span class="challenge-day-label">${escapeHtml(ch.subline)}</span>
+          </div>
+          <div class="challenge-strip-right">
+            <strong class="challenge-countdown">${
+              ch.status === 'active'
+                ? `${ch.daysLeft}<em> ${ch.daysLeft === 1 ? 'day' : 'days'} left</em>`
+                : escapeHtml(ch.headline)
+            }</strong>
+          </div>
+        </div>
+        <div class="challenge-bar" role="progressbar" aria-label="88-day progress" aria-valuemin="0" aria-valuemax="${ch.totalDays}" aria-valuenow="${ch.day}">
+          <span class="challenge-bar-fill" style="width:${ch.pct}%"></span>
+        </div>
+        <div class="challenge-strip-meta">
+          <span>Day 1 · ${escapeHtml(fmtDate(ch.startKey, 'short'))}</span>
+          <span>Day ${ch.totalDays} · ${escapeHtml(fmtDate(ch.endKey, 'short'))}</span>
+          <span class="challenge-test-tag">Test · ${escapeHtml(fmtDate(ch.testKey, 'short'))}</span>
+        </div>
+      </section>
       <section class="week-atlas" aria-labelledby="atlas-title">
         <header><h2 id="atlas-title">Week in view</h2><span>Tap a day to explore</span></header>
         <div class="atlas-grid">
@@ -340,6 +448,56 @@ export function render(root) {
       </div>
     </div>
 
+    <div class="section-heading">
+      <h2>${ch.totalDays}-day objectives</h2>
+      <span>${escapeHtml(ch.chipLabel)}</span>
+    </div>
+    <section class="card objectives-card" id="objectives-section" aria-label="88-day objectives">
+      <div class="card-head">
+        <div class="card-title objectives">${icon('trophy')} Goals for ${escapeHtml(fmtDate(ch.testKey, 'short'))}</div>
+        <button type="button" class="btn btn-secondary btn-sm" id="add-objective-btn">${icon('plus')} Add objective</button>
+      </div>
+      <div class="obj-summary">
+        <div class="obj-summary-copy">
+          <span>${
+            objTotal
+              ? `${objDone} of ${objTotal} ${objTotal === 1 ? 'objective' : 'objectives'} reached`
+              : `Day ${ch.totalDays}: ${escapeHtml(fmtDate(ch.endKey, 'medium'))} · Results tested ${escapeHtml(fmtDate(ch.testKey, 'medium'))}`
+          }</span>
+          <span class="obj-days-pill">${escapeHtml(ch.chipLabel)}</span>
+        </div>
+        ${objTotal ? `<div class="bar-track obj-bar"><div class="bar-fill ${objPct === 100 ? 'green' : ''}" style="width:${objPct}%"></div></div>` : ''}
+      </div>
+      <form class="obj-quick-add" id="obj-quick-form">
+        <span class="obj-quick-icon" aria-hidden="true">${icon('plus')}</span>
+        <input class="obj-quick-input" id="obj-quick-input" name="title" placeholder="Write an objective to reach by ${escapeHtml(fmtDate(ch.endKey, 'short'))}…" maxlength="120" autocomplete="off" />
+        <button type="submit" class="obj-quick-submit">Add</button>
+      </form>
+      ${
+        objectives.length
+          ? `<div class="obj-list">${objectives.map((obj) => `
+              <div class="obj-item ${obj.done ? 'is-done' : ''}" data-obj-id="${escapeHtml(obj.id)}">
+                <button type="button" class="check ${obj.done ? 'on' : ''}" data-obj-toggle="${escapeHtml(obj.id)}"
+                  aria-pressed="${obj.done}" aria-label="Mark ${escapeHtml(obj.title)} ${obj.done ? 'not reached' : 'reached'}">
+                  ${icon('check')}
+                </button>
+                <div class="obj-main">
+                  <div class="obj-title-row">
+                    <span class="obj-title">${escapeHtml(obj.title)}</span>
+                    ${obj.category ? `<span class="obj-cat">${escapeHtml(obj.category)}</span>` : ''}
+                    ${obj.target ? `<span class="obj-target">${escapeHtml(obj.target)}</span>` : ''}
+                  </div>
+                  ${obj.note ? `<div class="obj-note">${escapeHtml(obj.note)}</div>` : ''}
+                </div>
+                <div class="obj-actions">
+                  <button type="button" class="icon-btn" data-obj-edit="${escapeHtml(obj.id)}" title="Edit objective" aria-label="Edit ${escapeHtml(obj.title)}">${icon('pencil')}</button>
+                  <button type="button" class="icon-btn danger" data-obj-del="${escapeHtml(obj.id)}" title="Delete objective" aria-label="Delete ${escapeHtml(obj.title)}">${icon('trash')}</button>
+                </div>
+              </div>`).join('')}</div>`
+          : `<div class="obj-empty">Write down the results you want to test on ${escapeHtml(fmtDate(ch.testKey, 'full'))}.</div>`
+      }
+    </section>
+
     <div class="card data-card">
       <div class="card-ghost">${icon('download')}</div>
       <div class="card-head">
@@ -402,6 +560,81 @@ export function render(root) {
       const next = root.querySelector(`[data-session="${CSS.escape(id)}"]`);
       if (next?.getAttribute('aria-pressed') === 'true') next.classList.add('check-celebrate');
       if (event.detail === 0) next?.focus({ preventScroll: true });
+    });
+  });
+
+  /* jump to objectives */
+  $('[data-jump-objectives]', root)?.addEventListener('click', (event) => {
+    event.preventDefault();
+    $('#objectives-section', root)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+  });
+
+  /* 88-day objectives */
+  $('#add-objective-btn', root)?.addEventListener('click', () => openObjectiveModal());
+
+  $('#obj-quick-form', root)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = $('#obj-quick-input', root);
+    const title = (input?.value || '').trim();
+    if (!title) {
+      input?.focus();
+      return;
+    }
+    const now = new Date().toISOString();
+    update((s) => {
+      normalizeObjectives(s).push({
+        id: uid('obj'),
+        title,
+        category: '',
+        target: '',
+        note: '',
+        done: false,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+    toast('Objective added');
+    $('#obj-quick-input', root)?.focus({ preventScroll: true });
+  });
+
+  $$('[data-obj-toggle]', root).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.objToggle;
+      let becameDone = false;
+      update((s) => {
+        const target = normalizeObjectives(s).find((x) => x.id === id);
+        if (!target) return;
+        target.done = !target.done;
+        target.updatedAt = new Date().toISOString();
+        becameDone = target.done;
+      });
+      if (becameDone) {
+        root.querySelector(`[data-obj-toggle="${CSS.escape(id)}"]`)?.classList.add('check-celebrate');
+      }
+    });
+  });
+
+  $$('[data-obj-edit]', root).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = normalizeObjectives(getState()).find((x) => x.id === btn.dataset.objEdit);
+      if (item) openObjectiveModal(item);
+    });
+  });
+
+  $$('[data-obj-del]', root).forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const item = normalizeObjectives(getState()).find((x) => x.id === btn.dataset.objDel);
+      if (!item) return;
+      const ok = await confirmDialog({
+        title: 'Delete this objective?',
+        message: `“${item.title}” will be removed from your 88-day objectives.`,
+        confirmText: 'Delete objective',
+      });
+      if (!ok) return;
+      update((s) => {
+        s.objectives = normalizeObjectives(s).filter((x) => x.id !== item.id);
+      });
+      toast('Objective deleted');
     });
   });
 

@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261219124112';
-import { toast } from './ui.js?v=20261219124112';
+import { api } from './api.js?v=20261219130001';
+import { toast } from './ui.js?v=20261219130001';
 
 let state = null;
 let listeners = new Set();
@@ -19,6 +19,7 @@ export function initStore(initial) {
       initial.weightLogs = {};
     }
     if (!Array.isArray(initial.taskGroups)) initial.taskGroups = [];
+    if (!Array.isArray(initial.objectives)) initial.objectives = [];
     if (!initial.settings || typeof initial.settings !== 'object') initial.settings = {};
     if (!(Number(initial.settings.corePerWeek) > 0)) initial.settings.corePerWeek = 3;
     if (!(Number(initial.settings.weightGoal) > 0)) initial.settings.weightGoal = 0;

@@ -23,5 +23,6 @@ export function freshState(now = new Date()) {
     coreLogs: [],
     weightLogs: {},
     taskGroups: [],
+    objectives: [],
   };
 }
