@@ -575,9 +575,11 @@ html[data-theme] .view .poster .poster-title {
   color: #fcf9ef;
   margin-top: 14px;
 }
-html[data-theme] .view .poster-today .poster-title {
-  font-size: clamp(50px, 5.8vw, 72px);
+html[data-theme] .view .poster-today .poster-title,
+html[data-theme] .view .poster-launch .poster-title {
+  font-size: clamp(48px, 5.6vw, 70px);
   letter-spacing: -0.02em;
+  max-width: none;
 }
 html[data-theme] .view .poster .poster-title em {
   font-style: italic;
@@ -711,17 +713,166 @@ html[data-theme] .daily-dial .ar-fill {
 }
 html[data-theme] .daily-dial .rings-center b {
   font-family: var(--font);
-  font-size: 32px;
+  font-size: 27px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
+  line-height: 1;
   color: #fcf9ef;
 }
 html[data-theme] .daily-dial .rings-center span {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(220, 232, 224, 0.68);
+  margin-top: 3px;
+  color: rgba(220, 232, 224, 0.72);
+}
+
+/* ---------- Precision Hero Dials & Big Readouts (Zero Collisions) ---------- */
+/* Today Day-1 / Launch engraved dial */
+html[data-theme] .view .launch-art {
+  width: clamp(192px, 22vw, 244px);
+  aspect-ratio: 1;
+}
+html[data-theme] .view .launch-readout {
+  gap: 5px;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+html[data-theme] .view .launch-readout strong {
+  font-family: var(--font);
+  font-size: clamp(26px, 2.8vw, 36px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #fff6de;
+  white-space: nowrap;
+}
+
+/* Plan circular week gauge */
+html[data-theme] .view .plan-art {
+  position: relative;
+  width: 172px;
+  min-width: 172px;
+  height: 172px;
+  min-height: 172px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+html[data-theme] .view .plan-art .plan-big-week {
+  font-family: var(--font);
+  font-style: normal;
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #fff3d6;
+}
+html[data-theme] .view .plan-art .plan-big-label {
+  margin-top: 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e6cc96;
+}
+
+/* Stretch duo-ring center text */
+html[data-theme] .view .duo-ring .duo-week {
+  font-family: var(--font);
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  fill: #faf4e2;
+}
+html[data-theme] .view .duo-ring .duo-week-label {
+  font-family: var(--font);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  fill: rgba(235, 240, 232, 0.65);
+}
+
+/* Exercise detail PR big readout */
+html[data-theme] .view .detail-art {
+  min-width: 180px;
+  padding: 0 12px;
+}
+html[data-theme] .view .detail-big {
+  font-family: var(--font);
+  font-size: clamp(34px, 4.2vw, 52px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #f8ecd2;
+}
+html[data-theme] .view .detail-big em {
+  font-family: var(--font);
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 5px;
+  color: #dec9a5;
+}
+html[data-theme] .view .detail-big-label {
+  margin-top: 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+/* Tasks hero dial */
+html[data-theme] .view .tasks-dial-readout strong {
+  font-size: clamp(24px, 2.8vw, 30px);
+  font-weight: 600;
+  line-height: 1;
+}
+html[data-theme] .view .tasks-dial-readout span {
+  margin-top: 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+}
+
+/* Unwrap plan-shell double frame & fix dark-poster controls contrast */
+html[data-theme] .view .plan-shell {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+html[data-theme] .view .poster-controls {
+  border-radius: 999px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+html[data-theme] .view .poster-controls .badge {
+  background: rgba(255, 255, 255, 0.14);
+  color: #faf6ea;
+}
+html[data-theme] .view .poster-controls .btn-ghost {
+  color: rgba(250, 246, 234, 0.9);
+  min-height: 32px;
+  border-radius: 999px;
+}
+html[data-theme] .view .poster-controls .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+html[data-theme] .view .poster-controls .icon-btn {
+  color: rgba(250, 246, 234, 0.85);
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  border-radius: 999px;
+}
+html[data-theme] .view .poster-controls .icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
 }
 html[data-theme] .daily-dial .dial-caption {
   bottom: -26px;
@@ -1021,7 +1172,7 @@ html[data-theme] .view .dash-grid > .card > .empty {
 }
 html[data-theme] .view .sleep-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 10px;
 }
 html[data-theme] .view .sleep-metric {
@@ -1036,10 +1187,16 @@ html[data-theme] .view .sleep-metric span {
   color: var(--muted);
 }
 html[data-theme] .view .sleep-metric b {
-  font-size: 20px;
+  font-size: clamp(16px, 1.7vw, 20px);
   font-weight: 600;
   color: var(--heading-ink);
   margin: 4px 0 6px;
+  line-height: 1.15;
+}
+html[data-theme] .view .sleep-metric .badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  white-space: nowrap;
 }
 html[data-theme] .view .sleep-metric em {
   font-size: 10.5px;
@@ -1060,12 +1217,14 @@ html[data-theme] .view .check-row {
 html[data-theme] .view .today-stretch-card .ring-row {
   flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 html[data-theme] .view .today-stretch-card .ring-copy {
   display: grid;
   gap: 3px;
+  min-width: 124px;
 }
 html[data-theme] .view .today-stretch-card .ring-copy .mt-2 {
   margin-top: 0;
@@ -1078,10 +1237,16 @@ html[data-theme] .view .ring-value {
 html[data-theme] .view .ring-label {
   font-size: 9px;
 }
+html[data-theme] .view .week-mini-hero {
+  align-items: center;
+  gap: 14px;
+}
 html[data-theme] .view .week-mini-number {
-  font-size: 40px;
+  font-size: clamp(32px, 3.4vw, 40px);
   font-weight: 600;
+  line-height: 1;
   color: var(--heading-ink);
+  white-space: nowrap;
 }
 html[data-theme] .view .week-mini-progress {
   margin-top: auto;
@@ -1121,12 +1286,29 @@ html[data-theme] .view .track-grid {
 
 /* ---------- 9. Weekly Plan — Crisp & Uncramped ---------- */
 html[data-theme] .view .plan-body {
-  padding: 20px;
+  padding: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-card);
   box-shadow: var(--card-bevel), var(--shadow-soft);
   margin-top: 18px;
+}
+html[data-theme] .view .session-actions {
+  gap: 2px;
+  margin-top: 6px;
+}
+html[data-theme] .view .session-actions .check {
+  width: 26px;
+  height: 26px;
+}
+html[data-theme] .view .session-actions .icon-btn {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+}
+html[data-theme] .view .session-actions .icon-btn svg {
+  width: 13px;
+  height: 13px;
 }
 html[data-theme] .view .week-grid {
   display: grid;
@@ -1465,9 +1647,11 @@ html[data-theme] .view .sleep-streak-summary.is-lit {
     linear-gradient(125deg, #162223 0%, #1e2d2e 100%);
 }
 html[data-theme] .view .sleep-streak-metric b {
-  font-size: clamp(26px, 3.6vw, 36px);
+  font-size: clamp(22px, 3vw, 34px);
   font-weight: 600;
+  line-height: 1.05;
   color: #f9eed4;
+  white-space: nowrap;
 }
 html[data-theme] .view .sleep-streak-strip {
   gap: 7px;
@@ -1685,6 +1869,47 @@ html[data-theme="dark"] .toast {
   html[data-theme] .view .task-board {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Clean vertical day cards on tablet/mobile (no broken 54px side header from styles.css) */
+  html[data-theme] .view .week-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html[data-theme] .view .day-col {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-height: 0;
+    padding: 13px 14px;
+    gap: 9px;
+  }
+  html[data-theme] .view .day-head {
+    width: 100%;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+  html[data-theme] .view .day-col .session {
+    flex: none;
+    width: 100%;
+    padding: 11px 12px;
+  }
+  html[data-theme] .view .session-title {
+    font-size: 13.5px;
+  }
+  html[data-theme] .view .session-actions .check,
+  html[data-theme] .view .session-actions .icon-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  html[data-theme] .view .day-col .add-session-btn {
+    flex: none;
+    width: 100%;
+    min-height: 38px;
+    font-size: 11.5px;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1695,16 +1920,78 @@ html[data-theme="dark"] .toast {
     padding: 6px 9px;
     font-size: 10.5px;
   }
+  /* Unified vertical stack for EVERY hero poster on mobile — zero squished art + stats */
   html[data-theme] .main .view .poster {
+    grid-template-columns: minmax(0, 1fr);
     padding: 22px 18px 18px;
     border-radius: 20px;
     gap: 16px;
   }
-  html[data-theme] .view .poster-today .poster-title {
-    font-size: 46px;
+  html[data-theme] .main .view .poster .poster-body {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  html[data-theme] .main .view .poster .poster-art {
+    grid-area: auto;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 4px auto 0;
+  }
+  html[data-theme] .main .view .poster .poster-stats {
+    grid-area: auto;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  html[data-theme] .main .view .poster .poster-stat + .poster-stat {
+    border-left: 0;
+    padding-left: 0;
+  }
+  html[data-theme] .main .view .poster-sport .poster-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme] .view .poster-today .poster-title,
+  html[data-theme] .view .poster-launch .poster-title {
+    font-size: 44px;
   }
   html[data-theme] .view .poster .poster-title {
+    font-size: 36px;
+  }
+  html[data-theme] .view .plan-art {
+    width: 144px;
+    min-width: 144px;
+    height: 144px;
+    min-height: 144px;
+  }
+  html[data-theme] .view .plan-art .plan-big-week {
+    font-size: 40px;
+  }
+  html[data-theme] .view .launch-art {
+    width: 176px;
+  }
+  html[data-theme] .view .launch-readout strong {
+    font-size: 28px;
+  }
+  html[data-theme] .view .detail-art {
+    width: auto;
+    min-width: 0;
+    padding: 4px 0;
+  }
+  html[data-theme] .view .detail-big {
     font-size: 38px;
+  }
+  html[data-theme] .view .detail-big em {
+    font-size: 14px;
+  }
+  html[data-theme] .view .tasks-art {
+    width: 144px;
+    height: 144px;
+  }
+  html[data-theme] .view .tasks-dial-readout strong {
+    font-size: 26px;
   }
   html[data-theme] .daily-dial {
     width: 186px;
@@ -1789,24 +2076,53 @@ html[data-theme="dark"] .toast {
     flex-direction: column;
     gap: 1px;
   }
-  html[data-theme] .view .week-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   html[data-theme] .view .task-title-line {
     flex-wrap: wrap;
   }
-  html[data-theme] .main :is(.poster-sleep, .poster-duo, .poster-today):not(.poster-launch) {
-    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Narrow Android phones (360px–520px): prevent masthead, streak, and empty-card crowding */
+@media (max-width: 520px) {
+  html[data-theme] .daily-masthead .masthead-word {
+    display: none;
   }
-  html[data-theme] .main :is(.poster-sleep, .poster-duo, .poster-today):not(.poster-launch) .poster-art {
-    grid-area: auto;
+  html[data-theme] .daily-masthead .masthead-brand {
+    gap: 0;
+  }
+  html[data-theme] .daily-masthead #section-label {
+    font-size: 9.5px;
+    padding: 4px 8px;
+  }
+  html[data-theme] .theme-seg button {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+  html[data-theme] .view .sleep-streak-summary {
+    padding: 14px;
+    gap: 10px;
+  }
+  html[data-theme] .view .dash-grid .empty,
+  html[data-theme] .view .chart-card.is-empty > .empty {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 12px 6px;
+  }
+  html[data-theme] .view .dash-grid .empty-art,
+  html[data-theme] .view .chart-card.is-empty .empty-art {
+    grid-column: 1;
+    grid-row: 1;
+    width: 112px;
+    max-width: 112px;
+  }
+  html[data-theme] .view .dash-grid .empty-title,
+  html[data-theme] .view .dash-grid .empty-text,
+  html[data-theme] .view .dash-grid .empty > :last-child:not(.empty-text),
+  html[data-theme] .view .chart-card.is-empty .empty-title,
+  html[data-theme] .view .chart-card.is-empty .empty-text {
+    grid-column: 1;
     justify-self: center;
-  }
-  html[data-theme] .main :is(.poster-sleep, .poster-duo, .poster-today):not(.poster-launch) .poster-stats {
-    grid-area: auto;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid rgba(255, 255, 255, 0.11);
-    padding-top: 14px;
   }
 }
 

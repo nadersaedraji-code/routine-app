@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261219111219';
+import { getState, update } from '../store.js?v=20261219123704';
 import {
   $,
   $$,
@@ -13,15 +13,15 @@ import {
   relativeDay,
   parseISO,
   round2,
-} from '../ui.js?v=20261219111219';
+} from '../ui.js?v=20261219123704';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekNumberForKey,
   shiftWeekKey,
   programStartsIn,
-} from '../program.js?v=20261219111219';
-import { mobilityChart } from '../charts.js?v=20261219111219';
+} from '../program.js?v=20261219123704';
+import { mobilityChart } from '../charts.js?v=20261219123704';
 
 const TRACKS = {
   stretch: {
@@ -119,11 +119,11 @@ function duoRing({ weekNum, stretchPct, corePct, size }) {
     2
   )}" stroke-dashoffset="${(c2 * (1 - p2)).toFixed(2)}"/>
     </g>
-    <text class="duo-week" x="100" y="101" text-anchor="middle">${String(weekNum).padStart(
+    <text class="duo-week" x="100" y="99" text-anchor="middle">${String(weekNum).padStart(
       2,
       '0'
     )}</text>
-    <text class="duo-week-label" x="100" y="119" text-anchor="middle">week</text>
+    <text class="duo-week-label" x="100" y="121" text-anchor="middle">week</text>
   </svg>`;
 }
 
