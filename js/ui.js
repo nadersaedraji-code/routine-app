@@ -125,7 +125,7 @@ export function sleepTimesForDate(logs, date) {
 
 export function startOfWeek(date = new Date()) {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
-  const offset = (d.getDay() + 1) % 7; // Saturday = 0
+  const offset = d.getDay(); // Sunday = 0
   return addDays(d, -offset);
 }
 

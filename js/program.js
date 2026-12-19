@@ -1,10 +1,10 @@
 /**
  * Program weeks: the training program starts on a fixed date (default
- * 2026-12-19, Saturday) and every week is a 7-day block from that day.
+ * 2026-12-20, Sunday) and every week is a 7-day block from that day.
  */
-import { getState } from './store.js?v=20261219130849';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261219130849';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261219130849';
+import { getState } from './store.js?v=20261219195154';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261219195154';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261219195154';
 export { DEFAULT_PROGRAM_START };
 
 export function programStartKey() {
@@ -86,15 +86,15 @@ export function clampWeekKey(key) {
   return weekIndexForKey(key) < 0 ? programStartKey() : key;
 }
 
-export const CHALLENGE_DAYS = 88;
+export const CHALLENGE_DAYS = 87;
 
 export function isFirstWeek(key) {
   return weekIndexForKey(key) <= 0;
 }
 
 /**
- * 88-day chapter calendar anchored to programStartKey().
- * When Day 1 is 2026-12-19: Day 88 is 2027-03-16, and Test Day is 2027-03-17.
+ * 87-day chapter calendar anchored to programStartKey().
+ * When Day 1 is 2026-12-20: Day 87 is 2027-03-16 (1 day left), and End Day (Day 0) is 2027-03-17.
  */
 export function challengeInfo(date = new Date()) {
   const start = programStartDate();
@@ -107,6 +107,7 @@ export function challengeInfo(date = new Date()) {
 
   if (rawDay < 1) {
     const startsIn = 1 - rawDay;
+    const testLabel = testDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     return {
       totalDays: CHALLENGE_DAYS,
       startKey,
@@ -117,9 +118,9 @@ export function challengeInfo(date = new Date()) {
       daysLeft: CHALLENGE_DAYS,
       pct: 0,
       status: 'upcoming',
-      chipLabel: `${CHALLENGE_DAYS} days · starts in ${startsIn}d`,
+      chipLabel: `${CHALLENGE_DAYS} days · starts ${startsIn === 1 ? 'tomorrow' : `in ${startsIn}d`}`,
       headline: `${CHALLENGE_DAYS} days ahead`,
-      subline: `Day 1 ${startsIn === 1 ? 'tomorrow' : `in ${startsIn} days`} · Ends ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+      subline: `Day 1 ${startsIn === 1 ? 'tomorrow' : `in ${startsIn} days`} · End ${testLabel}`,
     };
   }
 
@@ -140,7 +141,7 @@ export function challengeInfo(date = new Date()) {
       chipLabel: `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
       headline: `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
       subline: isFinal
-        ? `Day ${CHALLENGE_DAYS} of ${CHALLENGE_DAYS} · Test tomorrow`
+        ? `Day ${CHALLENGE_DAYS} of ${CHALLENGE_DAYS} · End tomorrow`
         : `Day ${rawDay} of ${CHALLENGE_DAYS}`,
     };
   }
@@ -157,9 +158,9 @@ export function challengeInfo(date = new Date()) {
       daysLeft: 0,
       pct: 100,
       status: 'test',
-      chipLabel: `Day 0 · Test day`,
+      chipLabel: 'Day 0 · End',
       headline: 'Day 0',
-      subline: `Test day · ${testLabel}`,
+      subline: `End · ${testLabel}`,
     };
   }
 

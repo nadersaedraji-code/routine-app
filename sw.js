@@ -1,17 +1,17 @@
 /* Better — installable shell. Code only; user data lives in the cloud. */
-const VERSION = 'routine-20261219130849';
+const VERSION = 'routine-20261219195154';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './favicon.ico?v=20261219130849',
-  './icons/icon.svg?v=20261219130849',
+  './favicon.ico?v=20261219195154',
+  './icons/icon.svg?v=20261219195154',
   './icons/elan-192.png',
   './icons/elan-512.png',
   './icons/elan-maskable-512.png',
   './icons/contours.svg',
-  './icons/orbit-field.svg?v=20261219130849',
-  './vendor/chart.umd.min.js?v=20261219130849',
+  './icons/orbit-field.svg?v=20261219195154',
+  './vendor/chart.umd.min.js?v=20261219195154',
 ];
 
 self.addEventListener('install', (event) => {

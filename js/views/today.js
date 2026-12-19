@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261219130849';
+import { getState, update } from '../store.js?v=20261219195154';
 import {
   $,
   $$,
@@ -20,7 +20,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261219130849';
+} from '../ui.js?v=20261219195154';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -30,7 +30,7 @@ import {
   programStartsIn,
   programStartKey,
   challengeInfo,
-} from '../program.js?v=20261219130849';
+} from '../program.js?v=20261219195154';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -42,7 +42,7 @@ function normalizeObjectives(state) {
 function openObjectiveModal(existing = null) {
   const currentCat = existing?.category || '';
   formModal({
-    title: existing ? 'Edit 88-day objective' : 'New 88-day objective',
+    title: existing ? 'Edit 87-day objective' : 'New 87-day objective',
     body: `
       <div class="field">
         <label for="obj-title">Objective</label>
@@ -257,7 +257,7 @@ export function render(root) {
         }</span></div>
         <div class="poster-stat"><b>${sleepMinutes != null ? fmtDuration(sleepMinutes) : '—'}</b><span>Last night’s sleep</span></div>
       </div>
-      <section class="challenge-strip" aria-label="88-day countdown">
+      <section class="challenge-strip" aria-label="${ch.totalDays}-day countdown">
         <div class="challenge-strip-top">
           <div class="challenge-strip-left">
             <span class="challenge-kicker">${ch.totalDays}-day journey</span>
@@ -271,7 +271,7 @@ export function render(root) {
             }</strong>
           </div>
         </div>
-        <div class="challenge-bar" role="progressbar" aria-label="88-day progress" aria-valuemin="0" aria-valuemax="${ch.totalDays}" aria-valuenow="${ch.day}">
+        <div class="challenge-bar" role="progressbar" aria-label="${ch.totalDays}-day progress" aria-valuemin="0" aria-valuemax="${ch.totalDays}" aria-valuenow="${ch.day}">
           <span class="challenge-bar-fill" style="width:${ch.pct}%"></span>
         </div>
         <div class="challenge-strip-meta">
@@ -451,7 +451,7 @@ export function render(root) {
       <h2>${ch.totalDays}-day objectives</h2>
       <span>${escapeHtml(ch.chipLabel)}</span>
     </div>
-    <section class="card objectives-card" id="objectives-section" aria-label="88-day objectives">
+    <section class="card objectives-card" id="objectives-section" aria-label="${ch.totalDays}-day objectives">
       <div class="card-head">
         <div class="card-title objectives">${icon('trophy')} Goals for ${escapeHtml(fmtDate(ch.testKey, 'short'))}</div>
         <button type="button" class="btn btn-secondary btn-sm" id="add-objective-btn">${icon('plus')} Add objective</button>
@@ -626,7 +626,7 @@ export function render(root) {
       if (!item) return;
       const ok = await confirmDialog({
         title: 'Delete this objective?',
-        message: `“${item.title}” will be removed from your 88-day objectives.`,
+        message: `“${item.title}” will be removed from your ${ch.totalDays}-day objectives.`,
         confirmText: 'Delete objective',
       });
       if (!ok) return;
