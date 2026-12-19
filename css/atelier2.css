@@ -671,22 +671,37 @@ html[data-theme] .view .poster-stat span {
   color: rgba(220, 230, 224, 0.68);
 }
 
-/* Today Concentric Dial — Flat Modern Precision Instrument */
+/* Today Concentric Dial — Flat Modern Precision Instrument (Fluid, Zero Resize Overlap) */
 html[data-theme] .daily-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 248px;
   height: 248px;
+  padding: 16px;
+  margin-bottom: 26px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.075), rgba(8, 22, 18, 0.24));
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
+html[data-theme] .daily-dial .activity-rings {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 216px;
+  max-height: 216px;
+  --size: 100% !important;
+  filter: none;
+}
+html[data-theme] .daily-dial .activity-rings svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 html[data-theme] .daily-dial::before,
 html[data-theme] .daily-dial::after {
   animation: none;
   display: none;
-}
-html[data-theme] .daily-dial .activity-rings {
-  filter: none;
 }
 html[data-theme] .daily-dial .ar-track {
   stroke-width: 7px;
@@ -709,10 +724,13 @@ html[data-theme] .daily-dial .rings-center span {
   color: rgba(220, 232, 224, 0.68);
 }
 html[data-theme] .daily-dial .dial-caption {
-  bottom: -24px;
+  bottom: -26px;
+  left: 50%;
+  transform: translateX(-50%);
   gap: 14px;
   font-size: 10.5px;
   font-weight: 500;
+  white-space: nowrap;
   color: rgba(226, 234, 229, 0.78);
 }
 html[data-theme] .daily-dial .dial-caption span::before {
@@ -1051,6 +1069,14 @@ html[data-theme] .view .today-stretch-card .ring-copy {
 }
 html[data-theme] .view .today-stretch-card .ring-copy .mt-2 {
   margin-top: 0;
+}
+html[data-theme] .view .ring-value {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+html[data-theme] .view .ring-label {
+  font-size: 9px;
 }
 html[data-theme] .view .week-mini-number {
   font-size: 40px;
@@ -1457,6 +1483,67 @@ html[data-theme] .view .sleep-streak-strip .sleep-streak-hit {
   border-color: color-mix(in srgb, var(--gold) 45%, transparent);
   color: #6d4f1c;
 }
+/* Sleep hero moon readout — clean frosted pill so orbital ring never cuts through text */
+html[data-theme] .view .poster-sleep .sleep-art {
+  width: 210px;
+  height: 204px;
+}
+html[data-theme] .view .poster-sleep .sleep-duration {
+  font-size: clamp(22px, 2.2vw, 27px);
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(15, 25, 39, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: none;
+  white-space: nowrap;
+}
+html[data-theme] .view .poster-sleep .sleep-duration-label {
+  bottom: 12px;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+/* Body weight semi-dial — keep all text cleanly clear of the SVG arc on every width */
+html[data-theme] .view .poster-weight .weight-art {
+  width: clamp(224px, 27vw, 286px);
+}
+html[data-theme] .view .weight-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+html[data-theme] .view .weight-dial-readout {
+  position: relative;
+  inset: auto;
+  margin-top: -54px;
+  padding: 0 8px;
+  gap: 5px;
+  z-index: 2;
+}
+html[data-theme] .view .weight-art-label {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+html[data-theme] .view .weight-current {
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 600;
+  line-height: 1;
+}
+html[data-theme] .view .weight-current em {
+  font-size: 13px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+html[data-theme] .view .weight-dial-caption {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: rgba(216, 228, 220, 0.78);
+  text-align: center;
+}
 html[data-theme="dark"] .view .sleep-streak-strip .sleep-streak-hit {
   background: rgba(229, 198, 135, 0.16);
   border-color: rgba(229, 198, 135, 0.35);
@@ -1620,9 +1707,73 @@ html[data-theme="dark"] .toast {
     font-size: 38px;
   }
   html[data-theme] .daily-dial {
-    width: 172px;
-    height: 172px;
-    margin: 4px auto 14px;
+    width: 186px;
+    height: 186px;
+    padding: 12px;
+    margin: 4px auto 34px;
+  }
+  html[data-theme] .daily-dial .rings-center b {
+    font-size: 24px;
+  }
+  html[data-theme] .daily-dial .rings-center span {
+    font-size: 9px;
+  }
+  /* Fix mobile Body weight teaser collision (grid instead of squeezed flex row) */
+  html[data-theme] .view .weight-teaser {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon copy value"
+      "icon cta cta";
+    align-items: center;
+    gap: 10px 12px;
+    padding: 16px;
+  }
+  html[data-theme] .view .weight-teaser-icon {
+    grid-area: icon;
+    align-self: start;
+    width: 40px;
+    height: 40px;
+  }
+  html[data-theme] .view .weight-teaser-copy {
+    grid-area: copy;
+    min-width: 0;
+  }
+  html[data-theme] .view .weight-teaser-eyebrow,
+  html[data-theme] .view .weight-teaser-title,
+  html[data-theme] .view .weight-teaser-meta {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  html[data-theme] .view .weight-teaser-title {
+    font-size: 15.5px;
+    line-height: 1.25;
+  }
+  html[data-theme] .view .weight-teaser-value {
+    grid-area: value;
+    align-self: center;
+    font-size: 24px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  html[data-theme] .view .weight-teaser-spark {
+    display: none;
+  }
+  html[data-theme] .view .weight-teaser-cta {
+    grid-area: cta;
+    justify-self: start;
+    margin-left: 0;
+    padding: 6px 13px;
+    font-size: 11.5px;
+  }
+  html[data-theme] .view .poster-weight .weight-art {
+    width: min(260px, 100%);
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 4px auto 0;
+  }
+  html[data-theme] .view .weight-dial-readout {
+    margin-top: -58px;
   }
   html[data-theme] .view .dash-grid > .card {
     padding: 18px;
