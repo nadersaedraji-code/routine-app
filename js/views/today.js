@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261219130001';
+import { getState, update } from '../store.js?v=20261219130556';
 import {
   $,
   $$,
@@ -20,7 +20,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261219130001';
+} from '../ui.js?v=20261219130556';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -30,7 +30,7 @@ import {
   programStartsIn,
   programStartKey,
   challengeInfo,
-} from '../program.js?v=20261219130001';
+} from '../program.js?v=20261219130556';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -265,7 +265,7 @@ export function render(root) {
           </div>
           <div class="challenge-strip-right">
             <strong class="challenge-countdown">${
-              ch.status === 'active'
+              ch.status === 'active' || ch.status === 'final'
                 ? `${ch.daysLeft}<em> ${ch.daysLeft === 1 ? 'day' : 'days'} left</em>`
                 : escapeHtml(ch.headline)
             }</strong>

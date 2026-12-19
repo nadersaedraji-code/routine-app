@@ -2,9 +2,9 @@
  * Program weeks: the training program starts on a fixed date (default
  * 2026-12-19, Saturday) and every week is a 7-day block from that day.
  */
-import { getState } from './store.js?v=20261219130001';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261219130001';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261219130001';
+import { getState } from './store.js?v=20261219130556';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261219130556';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261219130556';
 export { DEFAULT_PROGRAM_START };
 
 export function programStartKey() {
@@ -123,9 +123,10 @@ export function challengeInfo(date = new Date()) {
     };
   }
 
-  if (rawDay < CHALLENGE_DAYS) {
-    const daysLeft = CHALLENGE_DAYS - rawDay;
-    const pct = Math.max(1, Math.min(99, Math.round((rawDay / CHALLENGE_DAYS) * 100)));
+  if (rawDay <= CHALLENGE_DAYS) {
+    const daysLeft = CHALLENGE_DAYS + 1 - rawDay;
+    const pct = Math.max(1, Math.min(100, Math.round((rawDay / CHALLENGE_DAYS) * 100)));
+    const isFinal = rawDay === CHALLENGE_DAYS;
     return {
       totalDays: CHALLENGE_DAYS,
       startKey,
@@ -135,27 +136,12 @@ export function challengeInfo(date = new Date()) {
       day: rawDay,
       daysLeft,
       pct,
-      status: 'active',
+      status: isFinal ? 'final' : 'active',
       chipLabel: `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
       headline: `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
-      subline: `Day ${rawDay} of ${CHALLENGE_DAYS}`,
-    };
-  }
-
-  if (rawDay === CHALLENGE_DAYS) {
-    return {
-      totalDays: CHALLENGE_DAYS,
-      startKey,
-      endKey,
-      testKey,
-      rawDay,
-      day: CHALLENGE_DAYS,
-      daysLeft: 0,
-      pct: 100,
-      status: 'final',
-      chipLabel: 'Final day · Day 88',
-      headline: 'Final day',
-      subline: `Day ${CHALLENGE_DAYS} of ${CHALLENGE_DAYS} · Test tomorrow`,
+      subline: isFinal
+        ? `Day ${CHALLENGE_DAYS} of ${CHALLENGE_DAYS} · Test tomorrow`
+        : `Day ${rawDay} of ${CHALLENGE_DAYS}`,
     };
   }
 
@@ -171,9 +157,9 @@ export function challengeInfo(date = new Date()) {
       daysLeft: 0,
       pct: 100,
       status: 'test',
-      chipLabel: `Test day · ${testLabel}`,
-      headline: 'Test day',
-      subline: `${CHALLENGE_DAYS} days complete`,
+      chipLabel: `Day 0 · Test day`,
+      headline: 'Day 0',
+      subline: `Test day · ${testLabel}`,
     };
   }
 
