@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261218183426';
+import { getState, update } from '../store.js?v=20261219003402';
 import {
   $,
   $$,
@@ -18,7 +18,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261218183426';
+} from '../ui.js?v=20261219003402';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -27,7 +27,7 @@ import {
   todayIndexInWeek,
   programStartsIn,
   programStartKey,
-} from '../program.js?v=20261218183426';
+} from '../program.js?v=20261219003402';
 
 function launchDial(startDate, upcoming) {
   return `<div class="poster-art launch-art">

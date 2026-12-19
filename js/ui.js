@@ -453,8 +453,8 @@ export function progressRing({
   const green = complete || tone === 'green';
   const cls = green ? 'green complete' : '';
   const gid = `ring-${Math.random().toString(36).slice(2, 9)}`;
-  const from = green ? '#34C759' : '#0A84FF';
-  const to = green ? '#248A3D' : '#0066CC';
+  const from = green ? '#4AB682' : '#409B84';
+  const to = green ? '#247A52' : '#1E6153';
   return `
     <div class="ring ${cls}" style="--size:${size}px">
       <svg viewBox="0 0 84 84" aria-hidden="true">
@@ -541,12 +541,12 @@ function emptyArt(iconName) {
     return `<div class="empty-art"><svg viewBox="0 0 220 130" fill="none" aria-hidden="true">
       <defs>
         <radialGradient id="${id}g">
-          <stop stop-color="#5E5CE6" stop-opacity=".22"/>
-          <stop offset="1" stop-color="#5E5CE6" stop-opacity="0"/>
+          <stop stop-color="#486887" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#486887" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="${id}m" x1="62" y1="24" x2="136" y2="98" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#0A84FF"/>
-          <stop offset="1" stop-color="#5E5CE6"/>
+          <stop stop-color="#7EA6CA"/>
+          <stop offset="1" stop-color="#3C5F84"/>
         </linearGradient>
         <mask id="${id}k">
           <rect width="220" height="130" fill="#fff"/>
@@ -555,11 +555,11 @@ function emptyArt(iconName) {
       </defs>
       <circle cx="108" cy="62" r="58" fill="url(#${id}g)"/>
       <circle cx="100" cy="62" r="38" fill="url(#${id}m)" mask="url(#${id}k)"/>
-      <circle cx="158" cy="30" r="2.1" fill="#0A84FF" opacity=".45"/>
-      <circle cx="176" cy="56" r="1.5" fill="#5E5CE6" opacity=".45"/>
-      <circle cx="56" cy="28" r="1.4" fill="#0A84FF" opacity=".35"/>
-      <circle cx="38" cy="58" r="1.1" fill="#5E5CE6" opacity=".3"/>
-      <path d="M28 110c28-14 56-14 84 0s56 14 80 0" stroke="#0A84FF" stroke-opacity=".2" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="158" cy="30" r="2.1" fill="#6F95B8" opacity=".5"/>
+      <circle cx="176" cy="56" r="1.5" fill="#C9A86A" opacity=".55"/>
+      <circle cx="56" cy="28" r="1.4" fill="#6F95B8" opacity=".4"/>
+      <circle cx="38" cy="58" r="1.1" fill="#486887" opacity=".32"/>
+      <path d="M28 110c28-14 56-14 84 0s56 14 80 0" stroke="#486887" stroke-opacity=".22" stroke-width="1.5" stroke-linecap="round"/>
     </svg></div>`;
   }
 
@@ -567,24 +567,24 @@ function emptyArt(iconName) {
     return `<div class="empty-art"><svg viewBox="0 0 220 130" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1">
-          <stop stop-color="#FF9F0A" stop-opacity=".24"/>
-          <stop offset="1" stop-color="#FF9F0A" stop-opacity="0"/>
+          <stop stop-color="#C8875B" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#C8875B" stop-opacity="0"/>
         </linearGradient>
         <linearGradient id="${id}l" x1="24" y1="100" x2="196" y2="32" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#FF9F0A"/>
-          <stop offset="1" stop-color="#FF375F"/>
+          <stop stop-color="#D49C6A"/>
+          <stop offset="1" stop-color="#9E4F3D"/>
         </linearGradient>
       </defs>
       <path d="M24 102c32-12 52-42 82-44s48 22 92-24v70H24z" fill="url(#${id}a)"/>
       <path d="M24 102c32-12 52-42 82-44s48 22 92-24" stroke="url(#${id}l)" stroke-width="2" stroke-linecap="round"/>
       <g transform="translate(66 60) rotate(-11)">
-        <rect x="0" y="8" width="88" height="5" rx="2.5" fill="#FF9F0A" opacity=".65"/>
-        <rect x="0" y="0" width="9" height="21" rx="3" fill="#FF9F0A"/>
-        <rect x="79" y="0" width="9" height="21" rx="3" fill="#FF9F0A"/>
-        <rect x="-8" y="3" width="6" height="15" rx="2" fill="#FF375F" opacity=".7"/>
-        <rect x="90" y="3" width="6" height="15" rx="2" fill="#FF375F" opacity=".7"/>
+        <rect x="0" y="8" width="88" height="5" rx="2.5" fill="#C8875B" opacity=".55"/>
+        <rect x="0" y="0" width="9" height="21" rx="3" fill="#B56E4E"/>
+        <rect x="79" y="0" width="9" height="21" rx="3" fill="#B56E4E"/>
+        <rect x="-8" y="3" width="6" height="15" rx="2" fill="#9E4F3D" opacity=".72"/>
+        <rect x="90" y="3" width="6" height="15" rx="2" fill="#9E4F3D" opacity=".72"/>
       </g>
-      <circle cx="180" cy="28" r="1.7" fill="#FF9F0A" opacity=".45"/>
+      <circle cx="180" cy="28" r="1.7" fill="#C8875B" opacity=".45"/>
     </svg></div>`;
   }
 
@@ -592,16 +592,16 @@ function emptyArt(iconName) {
     return `<div class="empty-art"><svg viewBox="0 0 220 130" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="${id}r" x1="18" y1="104" x2="204" y2="18" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#BF5AF2"/>
-          <stop offset=".5" stop-color="#5E5CE6"/>
-          <stop offset="1" stop-color="#64D2FF"/>
+          <stop stop-color="#2E7D64"/>
+          <stop offset=".55" stop-color="#5DAE89"/>
+          <stop offset="1" stop-color="#C9A86A"/>
         </linearGradient>
       </defs>
       <path d="M18 92c26-54 58-54 82 0s54 54 102-6" stroke="url(#${id}r)" stroke-width="2" stroke-linecap="round" opacity=".9"/>
-      <path d="M18 106c26-54 58-54 82 0s54 54 102-6" stroke="url(#${id}r)" stroke-width="1.2" stroke-linecap="round" opacity=".38"/>
-      <circle cx="123" cy="66" r="3.5" fill="#64D2FF" opacity=".65"/>
-      <circle cx="42" cy="30" r="1.5" fill="#BF5AF2" opacity=".5"/>
-      <circle cx="192" cy="96" r="1.7" fill="#5E5CE6" opacity=".45"/>
+      <path d="M18 106c26-54 58-54 82 0s54 54 102-6" stroke="url(#${id}r)" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>
+      <circle cx="123" cy="66" r="3.5" fill="#5DAE89" opacity=".7"/>
+      <circle cx="42" cy="30" r="1.5" fill="#2E7D64" opacity=".45"/>
+      <circle cx="192" cy="96" r="1.7" fill="#C9A86A" opacity=".5"/>
     </svg></div>`;
   }
 
@@ -609,35 +609,35 @@ function emptyArt(iconName) {
     return `<div class="empty-art"><svg viewBox="0 0 220 130" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="${id}p" x1="44" y1="26" x2="164" y2="108" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#0A84FF" stop-opacity=".1"/>
-          <stop offset="1" stop-color="#FF9F0A" stop-opacity=".06"/>
+          <stop stop-color="#1F6356" stop-opacity=".1"/>
+          <stop offset="1" stop-color="#C9A86A" stop-opacity=".08"/>
         </linearGradient>
       </defs>
-      <rect x="44" y="24" width="120" height="84" rx="13" fill="url(#${id}p)" stroke="#D1D1D6"/>
-      <path d="M44 47h120" stroke="#D1D1D6"/>
-      <circle cx="58" cy="35" r="2" fill="#8E8E93"/>
-      <circle cx="68" cy="35" r="2" fill="#8E8E93"/>
-      <g fill="#C7C7CC">
+      <rect x="44" y="24" width="120" height="84" rx="13" fill="url(#${id}p)" stroke="#C8C4B6"/>
+      <path d="M44 47h120" stroke="#C8C4B6"/>
+      <circle cx="58" cy="35" r="2" fill="#8E9690"/>
+      <circle cx="68" cy="35" r="2" fill="#8E9690"/>
+      <g fill="#C2C2B8">
         <circle cx="62" cy="62" r="2.2"/><circle cx="82" cy="62" r="2.2"/><circle cx="102" cy="62" r="2.2"/><circle cx="122" cy="62" r="2.2"/><circle cx="142" cy="62" r="2.2"/>
         <circle cx="62" cy="82" r="2.2"/><circle cx="82" cy="82" r="2.2"/><circle cx="122" cy="82" r="2.2"/><circle cx="142" cy="82" r="2.2"/>
       </g>
-      <rect x="96" y="72" width="20" height="20" rx="5" fill="#0A84FF"/>
+      <rect x="96" y="72" width="20" height="20" rx="5" fill="#1F6356"/>
       <path d="m101 82 3 3 6-7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="172" cy="38" r="9" stroke="#FF9F0A" stroke-opacity=".55" stroke-width="1.4"/>
+      <circle cx="172" cy="38" r="9" stroke="#C9A86A" stroke-opacity=".6" stroke-width="1.4"/>
     </svg></div>`;
   }
 
   return `<div class="empty-art"><svg viewBox="0 0 220 130" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="${id}s" x1="40" y1="95" x2="180" y2="25" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#0A84FF"/>
-        <stop offset="1" stop-color="#BF5AF2"/>
+        <stop stop-color="#1F6356"/>
+        <stop offset="1" stop-color="#C9A86A"/>
       </linearGradient>
     </defs>
-    <circle cx="108" cy="64" r="42" stroke="#D1D1D6" stroke-dasharray="3 7"/>
-    <circle cx="108" cy="64" r="27" stroke="#0A84FF" stroke-opacity=".3"/>
+    <circle cx="108" cy="64" r="42" stroke="#C8C4B6" stroke-dasharray="3 7"/>
+    <circle cx="108" cy="64" r="27" stroke="#1F6356" stroke-opacity=".28"/>
     <path d="M48 98c24-36 44-48 60-30s34 14 64-24" stroke="url(#${id}s)" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="172" cy="44" r="3" fill="#BF5AF2"/>
+    <circle cx="172" cy="44" r="3" fill="#C9A86A"/>
   </svg></div>`;
 }
 

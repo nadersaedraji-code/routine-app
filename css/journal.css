@@ -223,12 +223,7 @@
   width: 25px; height: 10px; background: repeating-linear-gradient(117deg, transparent 0 4px,currentColor 4px 7px);
 }
 @media (min-width: 960px) {
-  .sidebar .nav { counter-reset: chapter; }
-  .sidebar .nav-item { counter-increment: chapter; }
-  .sidebar .nav-item::after {
-    content: counter(chapter, decimal-leading-zero); margin-left: auto; font: italic 13px var(--serif);
-    color: var(--muted);
-  }
+  .sidebar .nav { counter-reset: none; }
 }
 @media (max-width: 959px) {
   .shell .tabbar {

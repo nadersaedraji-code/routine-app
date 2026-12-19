@@ -8,22 +8,22 @@ import {
   timeToMin,
   fmtDate,
   round2,
-} from './ui.js?v=20261218183426';
+} from './ui.js?v=20261219003402';
 
 const FONT =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
 
-const ACCENT = '#0A84FF';
-const ACCENT_HI = '#4DA3FF';
-const BRAND = '#24675F';
-const GREEN = '#30D158';
-const ORANGE = '#FF9F0A';
-const PURPLE = '#5E5CE6';
-const RED = '#FF375F';
-const MUTED = '#8E8E93';
+const ACCENT = '#3E6B8F';
+const ACCENT_HI = '#6290B5';
+const BRAND = '#1F6356';
+const GREEN = '#358E64';
+const ORANGE = '#C48D4A';
+const PURPLE = '#756091';
+const RED = '#B85442';
+const MUTED = '#6E7F79';
 const SURFACE = 'rgba(255,255,255,0.98)';
-const BORDER = 'rgba(60,60,67,0.12)';
-const GRID = 'rgba(60,60,67,0.08)';
+const BORDER = 'rgba(20,38,32,0.1)';
+const GRID = 'rgba(20,38,32,0.065)';
 
 const registry = [];
 const ink = (name, fallback) =>
@@ -220,6 +220,9 @@ export function sleepChart(canvas, { dates, wake, bed, wakeTarget, bedTarget }) 
       interaction: { mode: 'nearest', axis: 'xy', intersect: true },
       layout: { padding: { top: 27, right: 8 } },
       scales: baseScales({
+        x: {
+          offset: true,
+        },
         y: {
           suggestedMin: lo,
           suggestedMax: hi,
@@ -252,7 +255,7 @@ function areaFill(canvas, hex) {
     gradient.addColorStop(1, 'rgba(0,0,0,0)');
     return gradient;
   } catch (_) {
-    return 'rgba(10,132,255,0.08)';
+    return 'rgba(31,99,86,0.08)';
   }
 }
 
@@ -356,12 +359,12 @@ export function exerciseChart(canvas, { exercise, logs }) {
         type: 'bar',
         label: 'Distance (km)',
         data: distance,
-        backgroundColor: 'rgba(255,159,10,0.24)',
-        hoverBackgroundColor: 'rgba(255,159,10,0.4)',
-        borderRadius: 5,
+        backgroundColor: 'rgba(196,141,74,0.28)',
+        hoverBackgroundColor: 'rgba(196,141,74,0.46)',
+        borderRadius: 6,
         borderSkipped: false,
         barPercentage: 0.55,
-        categoryPercentage: 0.75,
+        categoryPercentage: 0.72,
         yAxisID: 'y',
         order: 3,
       });
@@ -442,13 +445,13 @@ export function exerciseChart(canvas, { exercise, logs }) {
         {
           label: 'Duration (min)',
           data: logs.map((l) => Number(l.durationMin) || 0),
-          borderColor: PURPLE,
-          backgroundColor: areaFill(canvas, 'rgba(94,92,230,0.2)'),
+          borderColor: ink('--purple', PURPLE),
+          backgroundColor: areaFill(canvas, 'rgba(117,96,145,0.16)'),
           fill: true,
           borderWidth: 2.6,
-          pointRadius: 3,
+          pointRadius: 3.5,
           pointHoverRadius: 6,
-          pointBackgroundColor: PURPLE,
+          pointBackgroundColor: ink('--purple', PURPLE),
           tension: 0.32,
         },
       ],
@@ -566,24 +569,24 @@ export function mobilityChart(canvas, { weeks }) {
         {
           label: 'Stretch',
           data: weeks.map((w) => w.stretch),
-          backgroundColor: 'rgba(77,166,120,0.72)',
-          hoverBackgroundColor: 'rgba(52,154,100,0.9)',
-          borderRadius: 6,
+          backgroundColor: 'rgba(62,138,104,0.82)',
+          hoverBackgroundColor: 'rgba(46,118,86,0.96)',
+          borderRadius: 7,
           borderSkipped: false,
-          barPercentage: 0.62,
-          categoryPercentage: 0.72,
-          maxBarThickness: 24,
+          barPercentage: weeks.length === 1 ? 0.78 : 0.7,
+          categoryPercentage: weeks.length === 1 ? 0.22 : 0.56,
+          maxBarThickness: 32,
         },
         {
           label: 'Core',
           data: weeks.map((w) => w.core),
-          backgroundColor: 'rgba(201,162,94,0.78)',
-          hoverBackgroundColor: 'rgba(183,141,71,0.92)',
-          borderRadius: 6,
+          backgroundColor: 'rgba(196,149,72,0.85)',
+          hoverBackgroundColor: 'rgba(176,128,54,0.98)',
+          borderRadius: 7,
           borderSkipped: false,
-          barPercentage: 0.62,
-          categoryPercentage: 0.72,
-          maxBarThickness: 24,
+          barPercentage: weeks.length === 1 ? 0.78 : 0.7,
+          categoryPercentage: weeks.length === 1 ? 0.22 : 0.56,
+          maxBarThickness: 32,
         },
       ],
     },

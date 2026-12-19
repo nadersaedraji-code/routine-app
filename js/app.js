@@ -1,20 +1,20 @@
-import { api } from './api.js?v=20261218183426';
-import { initStore, getState, subscribe, startSync } from './store.js?v=20261218183426';
-import { initCharts, destroyCharts } from './charts.js?v=20261218183426';
-import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261218183426';
+import { api } from './api.js?v=20261219003402';
+import { initStore, getState, subscribe, startSync } from './store.js?v=20261219003402';
+import { initCharts, destroyCharts } from './charts.js?v=20261219003402';
+import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261219003402';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekLabelForKey,
   todayIndexInWeek,
   programStartsIn,
-} from './program.js?v=20261218183426';
-import { render as renderToday } from './views/today.js?v=20261218183426';
-import { render as renderSleep } from './views/sleep.js?v=20261218183426';
-import { render as renderPlan } from './views/plan.js?v=20261218183426';
-import { render as renderSport } from './views/sport.js?v=20261218183426';
-import { render as renderStretch } from './views/stretch.js?v=20261218183426';
-import { render as renderTasks } from './views/tasks.js?v=20261218183426';
+} from './program.js?v=20261219003402';
+import { render as renderToday } from './views/today.js?v=20261219003402';
+import { render as renderSleep } from './views/sleep.js?v=20261219003402';
+import { render as renderPlan } from './views/plan.js?v=20261219003402';
+import { render as renderSport } from './views/sport.js?v=20261219003402';
+import { render as renderStretch } from './views/stretch.js?v=20261219003402';
+import { render as renderTasks } from './views/tasks.js?v=20261219003402';
 
 const NAV = [
   { name: 'today', label: 'Today', icon: 'today', href: '#/today', title: 'Today' },
@@ -83,18 +83,18 @@ function buildShell() {
 
       <main class="main">
         <header class="daily-masthead">
-          <span class="masthead-brand"><img src="./icons/icon.svg?v=20261218183426" alt="" width="24" height="24" /> Better <span id="section-label"></span></span>
-          <span class="masthead-tools">
+          <div class="masthead-left">
+            <span class="masthead-brand"><img src="./icons/icon.svg?v=20261219003402" alt="" width="24" height="24" /> <span class="masthead-word">Better</span></span>
+            <span id="section-label"></span>
             <span id="masthead-note"></span>
-            <label class="theme-control">
-              <span class="appearance-label">Appearance</span>
-              <select id="theme-mode" aria-label="Appearance">
-                <option value="system">System</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </select>
-            </label>
-          </span>
+          </div>
+          <div class="masthead-tools">
+            <div class="theme-seg" role="group" aria-label="Appearance">
+              <button type="button" data-theme-opt="system" aria-pressed="false" title="Follow system appearance">Auto</button>
+              <button type="button" data-theme-opt="light" aria-pressed="false" title="Light appearance">Light</button>
+              <button type="button" data-theme-opt="dark" aria-pressed="false" title="Dark appearance">Dark</button>
+            </div>
+          </div>
         </header>
         <div class="view" id="view"></div>
       </main>
@@ -299,12 +299,24 @@ function registerServiceWorker() {
 function startApp(state) {
   initStore(state);
   buildShell();
-  const themeMode = $('#theme-mode');
-  if (themeMode && window.BetterTheme) {
-    themeMode.value = window.BetterTheme.mode;
-    themeMode.addEventListener('change', () => { window.BetterTheme.set(themeMode.value); });
+  const themeBtns = $$('[data-theme-opt]');
+  if (themeBtns.length && window.BetterTheme) {
+    const syncThemeUI = () => {
+      const current = window.BetterTheme.mode;
+      themeBtns.forEach((btn) => {
+        const active = btn.dataset.themeOpt === current;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    };
+    syncThemeUI();
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.BetterTheme.set(btn.dataset.themeOpt);
+      });
+    });
     window.addEventListener('better-theme-change', () => {
-      themeMode.value = window.BetterTheme.mode;
+      syncThemeUI();
       initCharts();
       renderRoute();
     });

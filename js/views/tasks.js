@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261218183426';
+import { getState, update } from '../store.js?v=20261219003402';
 import {
   $,
   $$,
@@ -12,8 +12,8 @@ import {
   todayISO,
   fmtDate,
   clamp,
-} from '../ui.js?v=20261218183426';
-import { bindTaskDrag } from '../task-drag.js?v=20261218183426';
+} from '../ui.js?v=20261219003402';
+import { bindTaskDrag } from '../task-drag.js?v=20261219003402';
 
 const GROUP_TONES = [
   { id: 'jade', label: 'Jade' },
@@ -276,9 +276,6 @@ export function render(root) {
               <em>${open}</em>
             </button>`;
           }).join('')}
-          <button type="button" class="task-tab task-tab-add" id="tabs-new-group">
-            ${icon('plus')}<span>New list</span>
-          </button>
         </div>
 
         <div class="task-board ${focusedGroup ? 'is-single' : ''}">
@@ -299,7 +296,6 @@ export function render(root) {
 
   /* header & empty actions */
   $('#tasks-new-group', root)?.addEventListener('click', () => openGroupModal());
-  $('#tabs-new-group', root)?.addEventListener('click', () => openGroupModal());
   $('#empty-new-group', root)?.addEventListener('click', () => openGroupModal());
   $('#tasks-new-task', root)?.addEventListener('click', () => {
     const defaultGroup = focusedGroup ? focusedGroup.id : groups[0]?.id || '';
