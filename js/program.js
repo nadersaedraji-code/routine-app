@@ -1,10 +1,10 @@
 /**
  * Program weeks: the training program starts on a fixed date (default
- * 2026-12-20, Sunday) and every week is a 7-day block from that day.
+ * 2026-12-28, Monday) and every week is a 7-day block from that day.
  */
-import { getState } from './store.js?v=20261219195154';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261219195154';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261219195154';
+import { getState } from './store.js?v=20261228072519';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261228072519';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261228072519';
 export { DEFAULT_PROGRAM_START };
 
 export function programStartKey() {
@@ -86,15 +86,15 @@ export function clampWeekKey(key) {
   return weekIndexForKey(key) < 0 ? programStartKey() : key;
 }
 
-export const CHALLENGE_DAYS = 87;
+export const CHALLENGE_DAYS = 79;
 
 export function isFirstWeek(key) {
   return weekIndexForKey(key) <= 0;
 }
 
 /**
- * 87-day chapter calendar anchored to programStartKey().
- * When Day 1 is 2026-12-20: Day 87 is 2027-03-16 (1 day left), and End Day (Day 0) is 2027-03-17.
+ * 79-day chapter calendar anchored to programStartKey().
+ * When Day 1 is 2026-12-28: Day 79 is 2027-03-16 (1 day left), and End Day (Day 0) is 2027-03-17.
  */
 export function challengeInfo(date = new Date()) {
   const start = programStartDate();

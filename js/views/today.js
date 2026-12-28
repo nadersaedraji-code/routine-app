@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261219195154';
+import { getState, update } from '../store.js?v=20261228072519';
 import {
   $,
   $$,
@@ -20,7 +20,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261219195154';
+} from '../ui.js?v=20261228072519';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -30,7 +30,7 @@ import {
   programStartsIn,
   programStartKey,
   challengeInfo,
-} from '../program.js?v=20261219195154';
+} from '../program.js?v=20261228072519';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -42,7 +42,7 @@ function normalizeObjectives(state) {
 function openObjectiveModal(existing = null) {
   const currentCat = existing?.category || '';
   formModal({
-    title: existing ? 'Edit 87-day objective' : 'New 87-day objective',
+    title: existing ? 'Edit 79-day objective' : 'New 79-day objective',
     body: `
       <div class="field">
         <label for="obj-title">Objective</label>

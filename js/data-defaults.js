@@ -1,4 +1,4 @@
-export const DEFAULT_PROGRAM_START = '2026-12-20';
+export const DEFAULT_PROGRAM_START = '2026-12-28';
 
 export function freshState(now = new Date()) {
   return {

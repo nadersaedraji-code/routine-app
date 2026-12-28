@@ -10,9 +10,9 @@ const BACKEND = {
 };
 
 const KEY_SLOT = 'routine.cloud.key';
-const CACHE_SLOT = 'routine.cloud.v7.state';
-const SYNC_SLOT = 'routine.cloud.v7.syncedAt';
-const PENDING_SLOT = 'routine.cloud.v7.pending';
+const CACHE_SLOT = 'routine.cloud.v8.state';
+const SYNC_SLOT = 'routine.cloud.v8.syncedAt';
+const PENDING_SLOT = 'routine.cloud.v8.pending';
 const LEGACY_SLOTS = [
   'routine.cloud.state', 'routine.cloud.syncedAt', 'routine.cloud.pending',
   'routine.cloud.v2.state', 'routine.cloud.v2.syncedAt', 'routine.cloud.v2.pending',
@@ -20,8 +20,9 @@ const LEGACY_SLOTS = [
   'routine.cloud.v4.state', 'routine.cloud.v4.syncedAt', 'routine.cloud.v4.pending',
   'routine.cloud.v5.state', 'routine.cloud.v5.syncedAt', 'routine.cloud.v5.pending',
   'routine.cloud.v6.state', 'routine.cloud.v6.syncedAt', 'routine.cloud.v6.pending',
+  'routine.cloud.v7.state', 'routine.cloud.v7.syncedAt', 'routine.cloud.v7.pending',
 ];
-const ROW_ID = 'routine-cloud-state-v7';
+const ROW_ID = 'routine-cloud-state-v8';
 const MEMBER_ID = 'routine-owner';
 
 export class CloudError extends Error {
