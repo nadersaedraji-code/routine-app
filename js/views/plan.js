@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261228072519';
+import { getState, update } from '../store.js?v=20261228074844';
 import {
   $,
   $$,
@@ -12,7 +12,7 @@ import {
   todayISO,
   fmtDate,
   parseISO,
-} from '../ui.js?v=20261228072519';
+} from '../ui.js?v=20261228074844';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,8 +21,8 @@ import {
   isFirstWeek,
   programStartKey,
   programStartsIn,
-} from '../program.js?v=20261228072519';
-import { bindPlanDrag } from '../plan-drag.js?v=20261228072519';
+} from '../program.js?v=20261228074844';
+import { bindPlanDrag } from '../plan-drag.js?v=20261228074844';
 
 let planWeek = null;
 
@@ -151,10 +151,10 @@ export function render(root) {
                 ${daySessions
                   .map((session) => {
                     const overdue = !session.done && date < todayISO();
-                     return `<div class="session ${session.done ? 'done' : ''}" data-plan-session="${escapeHtml(session.id)}">
+                     return `<div class="session ${session.done ? 'done' : ''}" data-plan-session="${escapeHtml(session.id)}" draggable="false">
                        <div class="session-heading">
                          <div class="session-title">${escapeHtml(session.title)}</div>
-                         <span class="session-grip" aria-hidden="true"></span>
+                         <span class="session-grip" title="Drag to move" aria-hidden="true"></span>
                        </div>
                       ${
                         overdue
@@ -215,10 +215,17 @@ export function render(root) {
     animateDash(gauge, previousDash);
   }
   bindPlanDrag($('.week-grid', root), (id, day) => {
-    const session = (getState().plans[activeWeek] || []).find((item) => item.id === id);
-    if (!session || !days[day] || Number(session.day) === day) return;
-    update(() => { session.day = day; });
-    toast(`Moved to ${fmtDate(days[day], 'weekday')}`);
+    const existing = (getState().plans[activeWeek] || []).find((item) => item.id === id);
+    if (!existing || !days[day] || Number(existing.day) === day) return;
+    let moved = false;
+    update((s) => {
+      const target = (s.plans[activeWeek] || []).find((item) => item.id === id);
+      if (target && Number(target.day) !== day) {
+        target.day = day;
+        moved = true;
+      }
+    });
+    if (moved) toast(`Moved to ${fmtDate(days[day], 'weekday')}`);
   });
 
   $('#add-session').addEventListener('click', () => openAddSession(activeWeek));

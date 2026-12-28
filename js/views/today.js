@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261228072519';
+import { getState, update } from '../store.js?v=20261228074844';
 import {
   $,
   $$,
@@ -20,7 +20,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261228072519';
+} from '../ui.js?v=20261228074844';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -30,7 +30,7 @@ import {
   programStartsIn,
   programStartKey,
   challengeInfo,
-} from '../program.js?v=20261228072519';
+} from '../program.js?v=20261228074844';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 

@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261228072519';
-import { toast } from './ui.js?v=20261228072519';
+import { api } from './api.js?v=20261228074844';
+import { toast } from './ui.js?v=20261228074844';
 
 let state = null;
 let listeners = new Set();
@@ -76,19 +76,27 @@ function showSyncedToast() {
   toast('Synced from another device', 'info');
 }
 
+function isUiBusy() {
+  if (document.body.classList.contains('plan-is-dragging')) return true;
+  if (document.body.classList.contains('task-reordering')) return true;
+  return isInlineEditing();
+}
+
 function notifyWhenDoneEditing() {
   if (pendingNotify) return;
   pendingNotify = true;
-  const handler = () => {
+  const finish = () => {
     window.setTimeout(() => {
-      if (!isInlineEditing()) {
-        document.removeEventListener('focusout', handler);
+      if (!isUiBusy()) {
+        document.removeEventListener('focusout', finish);
+        window.removeEventListener('better:drag-end', finish);
         pendingNotify = false;
         notify();
       }
     }, 60);
   };
-  document.addEventListener('focusout', handler);
+  document.addEventListener('focusout', finish);
+  window.addEventListener('better:drag-end', finish);
 }
 
 /**
@@ -102,9 +110,9 @@ export function applyRemoteState(next, { silent = false } = {}) {
     pendingRemote = next;
     return;
   }
-  const editing = isInlineEditing();
+  const busy = isUiBusy();
   state = next;
-  if (editing) {
+  if (busy) {
     notifyWhenDoneEditing();
   } else {
     notify();
