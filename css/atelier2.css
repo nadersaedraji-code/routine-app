@@ -2420,7 +2420,7 @@ html[data-theme] .view .horizon-counter-sub {
   font-size: 11.5px;
   font-weight: 500;
   color: rgba(232, 222, 198, 0.74);
-  max-width: 26ch;
+  max-width: 36ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2810,6 +2810,54 @@ html[data-theme] .view .wcp-diamond {
   transform: rotate(45deg);
   background: var(--gold);
   flex: none;
+}
+html[data-theme] .view .cp-weight-pill,
+html[data-theme] .view .wcp-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  background: var(--gold-soft);
+  color: var(--amber);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+html[data-theme="dark"] .view .cp-weight-pill,
+html[data-theme="dark"] .view .wcp-home-link {
+  color: #f3d794;
+}
+html[data-theme] .view .cp-weight-pill svg,
+html[data-theme] .view .wcp-home-link svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+html[data-theme] .view .cp-weight-pill em {
+  font-style: normal;
+  font-weight: 500;
+  opacity: 0.85;
+}
+html[data-theme] .view .cp-weight-pill:hover,
+html[data-theme] .view .wcp-home-link:hover {
+  border-color: var(--binding);
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+}
+html[data-theme] .view .cp-weight-pill.is-reached {
+  background: var(--green-soft);
+  border-color: color-mix(in srgb, var(--green) 36%, transparent);
+  color: var(--green);
+}
+html[data-theme] .view .obj-summary-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 @media (max-width: 840px) {
   html[data-theme] .view .wcp-form-grid {

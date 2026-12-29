@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229120518';
+import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20261229123050';
 import {
   $,
   $$,
@@ -23,7 +23,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261229120518';
+} from '../ui.js?v=20261229123050';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -33,7 +33,7 @@ import {
   programStartsIn,
   programStartKey,
   horizonInfo,
-} from '../program.js?v=20261229120518';
+} from '../program.js?v=20261229123050';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -98,7 +98,9 @@ function openDeadlineModal() {
       });
       $('#clear-deadline-btn', backdrop)?.addEventListener('click', () => {
         update((s) => {
+          const prev = s.settings.programDeadline;
           s.settings.programDeadline = '';
+          if (s.settings.weightGoalDate === prev) s.settings.weightGoalDate = '';
         });
         toast('Deadline cleared');
         backdrop.querySelector('[data-close]')?.click();
@@ -115,9 +117,15 @@ function openDeadlineModal() {
         return false;
       }
       update((s) => {
+        const prev = s.settings.programDeadline;
         s.settings.programDeadline = value;
+        if (value) {
+          s.settings.weightGoalDate = value;
+        } else if (s.settings.weightGoalDate === prev) {
+          s.settings.weightGoalDate = '';
+        }
       });
-      toast(value ? `Deadline set to ${fmtShortWithYear(value)}` : 'Deadline cleared');
+      toast(value ? `Deadline & weight goal date set to ${fmtShortWithYear(value)}` : 'Deadline cleared');
     },
   });
 }
@@ -128,6 +136,7 @@ function openCheckpointModal(existing = null) {
   const defaultDate = existing?.date || (deadline && deadline > todayISO()
     ? isoDate(addDays(new Date(), Math.max(7, Math.round((parseISO(deadline) - new Date()) / (2 * 86400000)))))
     : isoDate(addDays(new Date(), 14)));
+  const existingWeight = Number(existing?.weightTarget) > 0 ? Number(existing.weightTarget) : '';
 
   formModal({
     title: existing ? 'Edit checkpoint' : 'Add checkpoint',
@@ -137,10 +146,17 @@ function openCheckpointModal(existing = null) {
         <input class="input" id="cp-title" name="title" placeholder="e.g. Phase 1 · First month review"
           value="${escapeHtml(existing?.title || '')}" maxlength="80" required />
       </div>
-      <div class="field">
-        <label for="cp-date">Checkpoint date</label>
-        <input class="input" id="cp-date" name="date" type="date"
-          min="${escapeHtml(start)}" value="${escapeHtml(defaultDate)}" required />
+      <div class="form-grid">
+        <div class="field">
+          <label for="cp-date">Checkpoint date</label>
+          <input class="input" id="cp-date" name="date" type="date"
+            min="${escapeHtml(start)}" value="${escapeHtml(defaultDate)}" required />
+        </div>
+        <div class="field">
+          <label for="cp-weight">Target weight (kg, optional)</label>
+          <input class="input" id="cp-weight" name="weight" type="number" min="20" max="500" step="0.01" inputmode="decimal"
+            placeholder="Syncs to weight graph" value="${escapeHtml(existingWeight)}" />
+        </div>
       </div>
       ${
         existing
@@ -154,6 +170,9 @@ function openCheckpointModal(existing = null) {
     onSubmit: (data) => {
       const title = (data.title || '').trim();
       const date = (data.date || '').trim();
+      const rawWeight = String(data.weight || '').trim();
+      const hasWeight = rawWeight !== '';
+      const weight = hasWeight ? Number(rawWeight) : 0;
       if (!title) {
         toast('Give the checkpoint a name', 'error');
         return false;
@@ -162,21 +181,60 @@ function openCheckpointModal(existing = null) {
         toast('Choose a valid date', 'error');
         return false;
       }
+      if (hasWeight && (!Number.isFinite(weight) || weight < 20 || weight > 500)) {
+        toast('Enter a weight between 20 and 500 kg', 'error');
+        return false;
+      }
+      const roundedWeight = hasWeight ? Number(weight.toFixed(2)) : 0;
       const now = new Date().toISOString();
       update((s) => {
         const list = normalizeCheckpoints(s);
+        if (!Array.isArray(s.weightCheckpoints)) s.weightCheckpoints = [];
         if (existing) {
           const target = list.find((x) => x.id === existing.id);
           if (!target) return;
           target.title = title;
           target.date = date;
           target.updatedAt = now;
+          if (hasWeight) {
+            target.weightTarget = roundedWeight;
+            if (target.weightCheckpointId) {
+              const wcp = s.weightCheckpoints.find((w) => w.id === target.weightCheckpointId);
+              if (wcp) {
+                wcp.date = date;
+                wcp.weight = roundedWeight;
+                wcp.label = isAutoWeightTitle(title) ? '' : title;
+              } else {
+                s.weightCheckpoints.push({
+                  id: target.weightCheckpointId,
+                  date,
+                  weight: roundedWeight,
+                  label: isAutoWeightTitle(title) ? '' : title,
+                });
+              }
+            } else {
+              const wcpId = uid('wcp');
+              target.weightCheckpointId = wcpId;
+              s.weightCheckpoints.push({
+                id: wcpId,
+                date,
+                weight: roundedWeight,
+                label: isAutoWeightTitle(title) ? '' : title,
+              });
+            }
+          } else {
+            if (target.weightCheckpointId) {
+              s.weightCheckpoints = s.weightCheckpoints.filter((w) => w.id !== target.weightCheckpointId);
+              delete target.weightCheckpointId;
+            }
+            delete target.weightTarget;
+          }
         } else {
           const lines = String(data.objectives || '')
             .split(/\r?\n/)
             .map((line) => line.trim())
             .filter(Boolean);
-          list.push({
+          const cp = {
             id: uid('cp'),
             title,
             date,
@@ -187,11 +245,32 @@ function openCheckpointModal(existing = null) {
             })),
             createdAt: now,
             updatedAt: now,
-          });
+          };
+          if (hasWeight) {
+            const wcpId = uid('wcp');
+            cp.weightCheckpointId = wcpId;
+            cp.weightTarget = roundedWeight;
+            s.weightCheckpoints.push({
+              id: wcpId,
+              date,
+              weight: roundedWeight,
+              label: isAutoWeightTitle(title) ? '' : title,
+            });
+          }
+          list.push(cp);
         }
         list.sort((a, b) => a.date.localeCompare(b.date));
+        s.weightCheckpoints.sort((a, b) => a.date.localeCompare(b.date));
       });
-      toast(existing ? 'Checkpoint updated' : 'Checkpoint added');
+      toast(
+        existing
+          ? hasWeight
+            ? 'Checkpoint & weight graph updated'
+            : 'Checkpoint updated'
+          : hasWeight
+          ? 'Checkpoint added & synced to weight graph'
+          : 'Checkpoint added'
+      );
     },
   });
 }
@@ -392,6 +471,29 @@ export function render(root) {
   const todayPct = todaySessions.length ? (doneToday / todaySessions.length) * 100 : 0;
   const stretchPct = Math.min(100, (stretchCount / stretchTarget) * 100);
 
+  const weightLogsSorted = Object.entries(state.weightLogs || {})
+    .map(([date, entry]) => ({ date, weight: Number(entry && entry.weight) }))
+    .filter((entry) => /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && Number.isFinite(entry.weight) && entry.weight > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const startWeight = weightLogsSorted.length ? weightLogsSorted[0].weight : null;
+  const currentWeight = weightLogsSorted.length ? weightLogsSorted[weightLogsSorted.length - 1].weight : null;
+  const weightGoalKg = Number(state.settings?.weightGoal) > 0 ? Number(Number(state.settings.weightGoal).toFixed(2)) : 0;
+  const weightGoalDateKey = /^\d{4}-\d{2}-\d{2}$/.test(state.settings?.weightGoalDate || '') ? state.settings.weightGoalDate : '';
+
+  const formatKg = (v) => String(Number(Number(v).toFixed(2)));
+  const weightDeltaBadge = (targetKg) => {
+    if (!(targetKg > 0) || currentWeight == null) return { text: '', reached: false };
+    const gaining = weightGoalKg > 0 && startWeight != null
+      ? weightGoalKg > startWeight
+      : startWeight != null
+      ? targetKg > startWeight
+      : false;
+    const reached = gaining ? currentWeight >= targetKg : currentWeight <= targetKg;
+    if (reached) return { text: 'Reached', reached: true };
+    const diff = Number((targetKg - currentWeight).toFixed(2));
+    return { text: `${diff > 0 ? '+' : '−'}${formatKg(Math.abs(diff))} kg`, reached: false };
+  };
+
   const nextCp = horizon.nextCheckpoint;
   const deadlineValueHtml = horizon.hasDeadline
     ? horizon.isPastDeadline
@@ -401,7 +503,9 @@ export function render(root) {
       : `${horizon.daysLeft}<em> ${horizon.daysLeft === 1 ? 'day' : 'days'} left</em>`
     : `<span class="horizon-unset">Not set</span>`;
   const deadlineSub = horizon.hasDeadline
-    ? `Final day · ${fmtShortWithYear(horizon.deadlineKey)}`
+    ? weightGoalKg > 0 && (!weightGoalDateKey || weightGoalDateKey === horizon.deadlineKey)
+      ? `Final day · ${fmtShortWithYear(horizon.deadlineKey)} · ${formatKg(weightGoalKg)} kg`
+      : `Final day · ${fmtShortWithYear(horizon.deadlineKey)}`
     : 'Pick your target end date';
 
   const nextCpValueHtml = nextCp
@@ -410,7 +514,9 @@ export function render(root) {
       : `${nextCp.daysUntil}<em> ${nextCp.daysUntil === 1 ? 'day' : 'days'}</em>`
     : `<span class="horizon-unset">${horizon.checkpoints.length ? 'All passed' : 'None yet'}</span>`;
   const nextCpSub = nextCp
-    ? `${nextCp.title} · ${fmtShortWithYear(nextCp.date)}`
+    ? `${nextCp.title}${
+        nextCp.weightTarget > 0 && !isAutoWeightTitle(nextCp.title) ? ` · ${formatKg(nextCp.weightTarget)} kg` : ''
+      } · ${fmtShortWithYear(nextCp.date)}`
     : horizon.checkpoints.length
     ? `${horizon.checkpoints.length} checkpoint${horizon.checkpoints.length === 1 ? '' : 's'} logged`
     : 'Add milestones along the bar';
@@ -520,7 +626,7 @@ export function render(root) {
                 ]
                   .filter(Boolean)
                   .join(' ');
-                const tip = `${cp.title} · ${fmtShortWithYear(cp.date)} (${countdownShort(cp.daysUntil)})${
+                const tip = `${cp.title}${cp.weightTarget > 0 ? ` · ${formatKg(cp.weightTarget)} kg` : ''} · ${fmtShortWithYear(cp.date)} (${countdownShort(cp.daysUntil)})${
                   cp.totalCount ? ` · ${cp.doneCount}/${cp.totalCount} objectives` : ''
                 }`;
                 return `<button type="button" class="${cls}" style="left:${cp.posPct.toFixed(2)}%" data-jump-cp="${escapeHtml(cp.id)}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"><i class="horizon-pin-diamond" aria-hidden="true"></i></button>`;
@@ -752,6 +858,7 @@ export function render(root) {
               .map((cp) => {
                 const cpPct = cp.totalCount ? Math.round((cp.doneCount / cp.totalCount) * 100) : 0;
                 const badgeTone = cp.status === 'next' || cp.status === 'today' ? 'amber' : 'muted';
+                const wtStatus = cp.weightTarget > 0 ? weightDeltaBadge(cp.weightTarget) : null;
                 return `<article class="cp-card is-${cp.status}" id="cp-${escapeHtml(cp.id)}" data-cp-id="${escapeHtml(cp.id)}">
                   <div class="cp-card-head">
                     <div class="cp-card-meta">
@@ -761,6 +868,11 @@ export function render(root) {
                           ? `Next · ${countdownShort(cp.daysUntil)}`
                           : countdownShort(cp.daysUntil)
                       }</span>
+                      ${
+                        cp.weightTarget > 0
+                          ? `<a class="cp-weight-pill ${wtStatus?.reached ? 'is-reached' : ''}" href="#/sport/weight" title="Synced with Body weight graph">${icon('scale')} ${formatKg(cp.weightTarget)} kg${wtStatus?.text ? ` <em>${escapeHtml(wtStatus.text)}</em>` : ''}</a>`
+                          : ''
+                      }
                       ${cp.totalCount ? `<span class="cp-count-tag">${cp.doneCount}/${cp.totalCount} done</span>` : ''}
                     </div>
                     <div class="cp-card-actions">
@@ -822,7 +934,16 @@ export function render(root) {
               ? `Target date: ${escapeHtml(fmtDate(horizon.deadlineKey, 'full'))}`
               : 'Write the main goals you want to reach by your final deadline.'
           }</span>
-          <span class="obj-days-pill">${escapeHtml(horizon.chipLabel)}</span>
+          <div class="obj-summary-pills">
+            ${
+              weightGoalKg > 0
+                ? `<a class="cp-weight-pill ${weightDeltaBadge(weightGoalKg).reached ? 'is-reached' : ''}" href="#/sport/weight" title="Synced with Body weight goal">${icon('scale')} Goal ${formatKg(weightGoalKg)} kg${
+                    weightDeltaBadge(weightGoalKg).text ? ` <em>${escapeHtml(weightDeltaBadge(weightGoalKg).text)}</em>` : ''
+                  }</a>`
+                : ''
+            }
+            <span class="obj-days-pill">${escapeHtml(horizon.chipLabel)}</span>
+          </div>
         </div>
         ${objTotal ? `<div class="bar-track obj-bar"><div class="bar-fill ${objPct === 100 ? 'green' : ''}" style="width:${objPct}%"></div></div>` : ''}
       </div>
@@ -970,18 +1091,38 @@ export function render(root) {
     btn.addEventListener('click', async () => {
       const cp = normalizeCheckpoints(getState()).find((x) => x.id === btn.dataset.cpDel);
       if (!cp) return;
+      const weightNote = cp.weightCheckpointId ? ' It will also be removed from your Body weight graph.' : '';
       const ok = await confirmDialog({
         title: 'Delete this checkpoint?',
-        message: `“${cp.title}” (${fmtShortWithYear(cp.date)}) and its objectives will be removed.`,
+        message: `“${cp.title}” (${fmtShortWithYear(cp.date)}) and its objectives will be removed.${weightNote}`,
         confirmText: 'Delete checkpoint',
       });
       if (!ok) return;
       update((s) => {
+        if (cp.weightCheckpointId && Array.isArray(s.weightCheckpoints)) {
+          s.weightCheckpoints = s.weightCheckpoints.filter((w) => w.id !== cp.weightCheckpointId);
+        }
         s.checkpoints = normalizeCheckpoints(s).filter((x) => x.id !== cp.id);
       });
       toast('Checkpoint deleted');
     });
   });
+
+  // Deep-link focus when jumping from Body weight checkpoints (`#/today?cp=<id>`)
+  const queryPart = location.hash.split('?')[1] || '';
+  const focusCpId = new URLSearchParams(queryPart).get('cp');
+  if (focusCpId) {
+    const target = root.querySelector(`#cp-${CSS.escape(focusCpId)}`);
+    if (target) {
+      history.replaceState(null, '', '#/today');
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: smoothBehavior, block: 'center' });
+        target.classList.remove('cp-flash');
+        void target.offsetWidth;
+        target.classList.add('cp-flash');
+      });
+    }
+  }
 
   $$('[data-cpo-form]', root).forEach((form) => {
     form.addEventListener('submit', (event) => {

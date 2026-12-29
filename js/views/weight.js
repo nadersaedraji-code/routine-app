@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229120518';
+import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20261229123050';
 import {
   $,
   $$,
@@ -13,9 +13,9 @@ import {
   parseISO,
   relativeDay,
   uid,
-} from '../ui.js?v=20261229120518';
-import { daysBetweenKeys } from '../program.js?v=20261229120518';
-import { weightChart } from '../charts.js?v=20261229120518';
+} from '../ui.js?v=20261229123050';
+import { daysBetweenKeys } from '../program.js?v=20261229123050';
+import { weightChart } from '../charts.js?v=20261229123050';
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -170,6 +170,8 @@ function fmtShortDate(iso) {
 }
 
 function openEditWeightCheckpoint(cp) {
+  const linked = (getState().checkpoints || []).find((c) => c.weightCheckpointId === cp.id);
+  const initialLabel = cp.label || (linked && !isAutoWeightTitle(linked.title) ? linked.title : '');
   formModal({
     title: 'Edit weight checkpoint',
     body: `
@@ -185,7 +187,7 @@ function openEditWeightCheckpoint(cp) {
       </div>
       <div class="field">
         <label for="edit-wcp-label">Label (optional)</label>
-        <input class="input" id="edit-wcp-label" name="label" placeholder="e.g. Month 1, Cut checkpoint" maxlength="60" value="${escapeHtml(cp.label || '')}" />
+        <input class="input" id="edit-wcp-label" name="label" placeholder="e.g. Month 1, Cut checkpoint" maxlength="60" value="${escapeHtml(initialLabel)}" />
       </div>`,
     submitText: 'Save checkpoint',
     onSubmit: (data) => {
@@ -199,16 +201,42 @@ function openEditWeightCheckpoint(cp) {
         toast('Enter a weight between 20 and 500 kg', 'error');
         return false;
       }
+      const roundedWeight = Number(weight.toFixed(2));
+      const label = (data.label || '').trim();
+      const now = new Date().toISOString();
       update((s) => {
         if (!Array.isArray(s.weightCheckpoints)) s.weightCheckpoints = [];
+        if (!Array.isArray(s.checkpoints)) s.checkpoints = [];
         const target = s.weightCheckpoints.find((x) => x.id === cp.id);
         if (!target) return;
         target.date = date;
-        target.weight = Number(weight.toFixed(2));
-        target.label = (data.label || '').trim();
+        target.weight = roundedWeight;
+        target.label = label;
+        const homeCp = s.checkpoints.find((c) => c.weightCheckpointId === cp.id);
+        if (homeCp) {
+          homeCp.date = date;
+          homeCp.weightTarget = roundedWeight;
+          if (label) homeCp.title = label;
+          else if (!homeCp.title || isAutoWeightTitle(homeCp.title)) {
+            homeCp.title = autoWeightTitle(roundedWeight);
+          }
+          homeCp.updatedAt = now;
+        } else {
+          s.checkpoints.push({
+            id: `cp_w_${cp.id}`,
+            weightCheckpointId: cp.id,
+            title: label || autoWeightTitle(roundedWeight),
+            date,
+            weightTarget: roundedWeight,
+            objectives: [],
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
         s.weightCheckpoints.sort((a, b) => a.date.localeCompare(b.date));
+        s.checkpoints.sort((a, b) => a.date.localeCompare(b.date));
       });
-      toast('Weight checkpoint updated');
+      toast('Weight checkpoint & Home updated');
     },
   });
 }
@@ -421,14 +449,21 @@ export function render(root) {
                     ? 'Reached'
                     : `${diff > 0 ? '+' : '−'}${formatWeight(Math.abs(diff))} kg from current`;
                 }
+                const homeCp = (state.checkpoints || []).find((c) => c.weightCheckpointId === cp.id);
+                const objList = Array.isArray(homeCp?.objectives) ? homeCp.objectives : [];
+                const objDone = objList.filter((o) => o.done).length;
+                const objLinkId = homeCp ? homeCp.id : `cp_w_${cp.id}`;
                 return `<div class="list-item wcp-item ${cpReached ? 'is-reached' : ''}">
                   <div class="list-main">
                     <div class="row" style="gap:8px;flex-wrap:wrap">
                       <span class="wcp-diamond" aria-hidden="true"></span>
-                      <div class="list-title">${escapeHtml(cp.label || fmtShortDate(cp.date))}</div>
-                      ${cp.label ? `<span class="badge muted">${escapeHtml(fmtShortDate(cp.date))}</span>` : ''}
+                      <div class="list-title">${escapeHtml(cp.label || (homeCp && !isAutoWeightTitle(homeCp.title) ? homeCp.title : fmtShortDate(cp.date)))}</div>
+                      ${cp.label || (homeCp && !isAutoWeightTitle(homeCp.title)) ? `<span class="badge muted">${escapeHtml(fmtShortDate(cp.date))}</span>` : ''}
                       <span class="badge ${daysUntil >= 0 ? 'amber' : 'muted'}">${escapeHtml(whenText)}</span>
                       ${diffText ? `<span class="badge ${cpReached ? 'green' : 'muted'}">${escapeHtml(diffText)}</span>` : ''}
+                      <a class="wcp-home-link" href="#/today?cp=${encodeURIComponent(objLinkId)}" title="Define or view objectives for this checkpoint on Home">${icon('target')} ${
+                        objList.length ? `${objDone}/${objList.length} objectives` : 'Add objectives'
+                      }</a>
                     </div>
                   </div>
                   <div class="list-side">
@@ -546,8 +581,11 @@ export function render(root) {
     update((s) => {
       s.settings.weightGoal = Number(value.toFixed(2));
       s.settings.weightGoalDate = goalDateValue || '';
+      if (goalDateValue) {
+        s.settings.programDeadline = goalDateValue;
+      }
     });
-    toast('Goal saved');
+    toast(goalDateValue ? 'Goal & Home deadline synced' : 'Goal saved');
   });
 
   const clear = $('#clear-goal');
@@ -574,17 +612,32 @@ export function render(root) {
       toast('Enter a weight between 20 and 500 kg', 'error');
       return;
     }
+    const now = new Date().toISOString();
+    const roundedWeight = Number(weight.toFixed(2));
     update((s) => {
       if (!Array.isArray(s.weightCheckpoints)) s.weightCheckpoints = [];
+      if (!Array.isArray(s.checkpoints)) s.checkpoints = [];
+      const wcpId = uid('wcp');
       s.weightCheckpoints.push({
-        id: uid('wcp'),
+        id: wcpId,
         date,
-        weight: Number(weight.toFixed(2)),
+        weight: roundedWeight,
         label,
       });
+      s.checkpoints.push({
+        id: `cp_w_${wcpId}`,
+        weightCheckpointId: wcpId,
+        title: label || autoWeightTitle(roundedWeight),
+        date,
+        weightTarget: roundedWeight,
+        objectives: [],
+        createdAt: now,
+        updatedAt: now,
+      });
       s.weightCheckpoints.sort((a, b) => a.date.localeCompare(b.date));
+      s.checkpoints.sort((a, b) => a.date.localeCompare(b.date));
     });
-    toast('Weight checkpoint added');
+    toast('Checkpoint added & synced to Home');
   });
 
   $$('[data-edit-wcp]', root).forEach((btn) => {
@@ -598,14 +651,30 @@ export function render(root) {
     btn.addEventListener('click', async () => {
       const cp = weightCheckpointsOf(getState()).find((x) => x.id === btn.dataset.delWcp);
       if (!cp) return;
+      const homeCp = (getState().checkpoints || []).find((c) => c.weightCheckpointId === cp.id);
+      const hasObjs = Array.isArray(homeCp?.objectives) && homeCp.objectives.length > 0;
+      const extra = hasObjs
+        ? ' Its Home objectives will be kept as a standalone checkpoint.'
+        : ' It will also be removed from your Home timeline.';
       const ok = await confirmDialog({
         title: 'Delete this checkpoint?',
-        message: `${cp.label ? `“${cp.label}” (` : ''}${formatWeight(cp.weight)} kg on ${fmtShortDate(cp.date)}${cp.label ? ')' : ''} will be removed from your graph.`,
+        message: `${cp.label ? `“${cp.label}” (` : ''}${formatWeight(cp.weight)} kg on ${fmtShortDate(cp.date)}${cp.label ? ')' : ''} will be removed from your graph.${extra}`,
         confirmText: 'Delete checkpoint',
       });
       if (!ok) return;
       update((s) => {
         s.weightCheckpoints = (s.weightCheckpoints || []).filter((x) => x.id !== cp.id);
+        if (Array.isArray(s.checkpoints)) {
+          const linked = s.checkpoints.find((c) => c.weightCheckpointId === cp.id);
+          if (linked) {
+            if (Array.isArray(linked.objectives) && linked.objectives.length > 0) {
+              delete linked.weightCheckpointId;
+              delete linked.weightTarget;
+            } else {
+              s.checkpoints = s.checkpoints.filter((c) => c.id !== linked.id);
+            }
+          }
+        }
       });
       toast('Checkpoint deleted');
     });

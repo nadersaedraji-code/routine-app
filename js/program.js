@@ -5,9 +5,9 @@
  * - Users set their own final deadline date and intermediate checkpoints
  *   (each with its own objectives), plotted proportionally along the horizon bar.
  */
-import { getState } from './store.js?v=20261229120518';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261229120518';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261229120518';
+import { getState } from './store.js?v=20261229123050';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261229123050';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261229123050';
 export { DEFAULT_PROGRAM_START };
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -160,8 +160,10 @@ export function horizonInfo(date = new Date()) {
     const posPct = Math.max(6, Math.min(94, rawPos));
     const objs = cp.objectives;
     const doneCount = objs.filter((o) => o.done).length;
+    const weightTarget = Number(cp.weightTarget) > 0 ? Number(Number(cp.weightTarget).toFixed(2)) : 0;
     return {
       ...cp,
+      weightTarget,
       daysUntil,
       status,
       posPct,
