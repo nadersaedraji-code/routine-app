@@ -8,7 +8,7 @@ import {
   timeToMin,
   fmtDate,
   round2,
-} from './ui.js?v=20261228074844';
+} from './ui.js?v=20261229113906';
 
 const FONT =
   '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';

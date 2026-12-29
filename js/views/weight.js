@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261228074844';
+import { getState, update } from '../store.js?v=20261229113906';
 import {
   $,
   $$,
@@ -12,8 +12,8 @@ import {
   parseISO,
   relativeDay,
   uid,
-} from '../ui.js?v=20261228074844';
-import { weightChart } from '../charts.js?v=20261228074844';
+} from '../ui.js?v=20261229113906';
+import { weightChart } from '../charts.js?v=20261229113906';
 
 export function formatWeight(value) {
   const number = Number(value);
@@ -142,7 +142,7 @@ function weightDial(current, goal, pct) {
 }
 
 export function render(root) {
-  document.title = 'Body weight · Better';
+  document.title = 'Body weight · Greatest';
   const state = getState();
   const summary = weightSummary(state);
   const { logs, start, current, goal, goalDate, delta, pct, toGo, reached } = summary;

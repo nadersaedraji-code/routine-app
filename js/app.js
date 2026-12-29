@@ -1,20 +1,20 @@
-import { api } from './api.js?v=20261228074844';
-import { initStore, getState, subscribe, startSync } from './store.js?v=20261228074844';
-import { initCharts, destroyCharts } from './charts.js?v=20261228074844';
-import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261228074844';
+import { api } from './api.js?v=20261229113906';
+import { initStore, getState, subscribe, startSync } from './store.js?v=20261229113906';
+import { initCharts, destroyCharts } from './charts.js?v=20261229113906';
+import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261229113906';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekLabelForKey,
   todayIndexInWeek,
   programStartsIn,
-} from './program.js?v=20261228074844';
-import { render as renderToday } from './views/today.js?v=20261228074844';
-import { render as renderSleep } from './views/sleep.js?v=20261228074844';
-import { render as renderPlan } from './views/plan.js?v=20261228074844';
-import { render as renderSport } from './views/sport.js?v=20261228074844';
-import { render as renderStretch } from './views/stretch.js?v=20261228074844';
-import { render as renderTasks } from './views/tasks.js?v=20261228074844';
+} from './program.js?v=20261229113906';
+import { render as renderToday } from './views/today.js?v=20261229113906';
+import { render as renderSleep } from './views/sleep.js?v=20261229113906';
+import { render as renderPlan } from './views/plan.js?v=20261229113906';
+import { render as renderSport } from './views/sport.js?v=20261229113906';
+import { render as renderStretch } from './views/stretch.js?v=20261229113906';
+import { render as renderTasks } from './views/tasks.js?v=20261229113906';
 
 const NAV = [
   { name: 'today', label: 'Today', icon: 'today', href: '#/today', title: 'Today' },
@@ -54,10 +54,10 @@ function buildShell() {
       <aside class="sidebar">
         <div class="brand">
           <div class="brand-mark">
-            <img src="./icons/elan-192.png" alt="" width="46" height="46" />
+            <img src="./icons/elan-192.png?v=20261229113906" alt="" width="46" height="46" />
           </div>
           <div>
-            <div class="brand-name">Better</div>
+            <div class="brand-name">Greatest</div>
             <div class="brand-sub">Personal tracker</div>
           </div>
         </div>
@@ -73,7 +73,7 @@ function buildShell() {
           <div class="side-program" id="side-program"></div>
           <button class="btn btn-secondary btn-sm" data-export>${icon('download')} Export data</button>
           <div class="sidebar-note">
-            Use the same connection key on each device to sync Better.
+            Use the same connection key on each device to sync Greatest.
           </div>
           <div class="sync-live" id="sync-live">
             <span class="sync-dot"></span><em>Cloud sync</em>
@@ -84,7 +84,7 @@ function buildShell() {
       <main class="main">
         <header class="daily-masthead">
           <div class="masthead-left">
-            <span class="masthead-brand"><img src="./icons/icon.svg?v=20261228074844" alt="" width="24" height="24" /> <span class="masthead-word">Better</span></span>
+            <span class="masthead-brand"><img src="./icons/icon.svg?v=20261229113906" alt="" width="24" height="24" /> <span class="masthead-word">Greatest</span></span>
             <span id="section-label"></span>
             <span id="masthead-note"></span>
           </div>
@@ -194,7 +194,7 @@ function renderRoute() {
   const navItem = NAV.find((n) => n.name === name);
   document.documentElement.dataset.section = name;
   $('#section-label').textContent = name === 'sport' && param === 'weight' ? 'Body weight' : navItem.label;
-  document.title = navItem ? `${navItem.title} · Better` : 'Better';
+  document.title = navItem ? `${navItem.title} · Greatest` : 'Greatest';
   const note = $('#masthead-note');
   renderedDate = todayISO();
   if (note) note.textContent = fmtDate(renderedDate, 'medium');
@@ -238,7 +238,7 @@ function exportState() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `better-backup-${todayISO()}.json`;
+  link.download = `greatest-backup-${todayISO()}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -349,7 +349,7 @@ function showBootError(err) {
   boot.innerHTML = `
     <div class="boot-mark">!</div>
     <div class="boot-text" style="max-width:360px;text-align:center">
-      Better couldn’t connect.<br /><span class="faint">${escapeHtml(
+      Greatest couldn’t connect.<br /><span class="faint">${escapeHtml(
         err.message || String(err)
       )}</span>
     </div>
@@ -363,10 +363,10 @@ function showCloudSetup(err) {
   boot.innerHTML = `
     <div class="cloud-setup">
       <div class="cloud-setup-emblem">
-        <img src="./icons/elan-192.png" alt="" width="84" height="84" />
+        <img src="./icons/elan-192.png?v=20261229113906" alt="" width="84" height="84" />
       </div>
       <div class="cloud-setup-kicker">Private sync</div>
-      <h1>Connect to Better</h1>
+      <h1>Connect to Greatest</h1>
       <p class="cloud-setup-copy">
         Paste the private key created for your space. Use the same key on your
         Mac and Android.
