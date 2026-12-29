@@ -1,17 +1,17 @@
 /* Greatest — installable shell. Code only; user data lives in the cloud. */
-const VERSION = 'routine-20261229115551';
+const VERSION = 'routine-20261229120518';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './favicon.ico?v=20261229115551',
-  './icons/icon.svg?v=20261229115551',
-  './icons/elan-192.png?v=20261229115551',
-  './icons/elan-512.png?v=20261229115551',
-  './icons/elan-maskable-512.png?v=20261229115551',
+  './favicon.ico?v=20261229120518',
+  './icons/icon.svg?v=20261229120518',
+  './icons/elan-192.png?v=20261229120518',
+  './icons/elan-512.png?v=20261229120518',
+  './icons/elan-maskable-512.png?v=20261229120518',
   './icons/contours.svg',
-  './icons/orbit-field.svg?v=20261229115551',
-  './vendor/chart.umd.min.js?v=20261229115551',
+  './icons/orbit-field.svg?v=20261229120518',
+  './vendor/chart.umd.min.js?v=20261229120518',
 ];
 
 self.addEventListener('install', (event) => {

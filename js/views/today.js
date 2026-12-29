@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229115551';
+import { getState, update } from '../store.js?v=20261229120518';
 import {
   $,
   $$,
@@ -23,7 +23,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261229115551';
+} from '../ui.js?v=20261229120518';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -33,7 +33,7 @@ import {
   programStartsIn,
   programStartKey,
   horizonInfo,
-} from '../program.js?v=20261229115551';
+} from '../program.js?v=20261229120518';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -495,40 +495,64 @@ export function render(root) {
         </div>
 
         <div class="horizon-track-wrap ${horizon.checkpoints.length ? 'has-pins' : ''}">
-          <div class="challenge-bar horizon-bar" role="progressbar" aria-label="Journey timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(horizon.pct)}">
-            <span class="challenge-bar-fill" style="width:${horizon.hasSpan ? Math.max(2, horizon.pct).toFixed(2) : 0}%"></span>
+          <div class="horizon-rail">
+            <div class="challenge-bar horizon-bar" role="progressbar" aria-label="Journey timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(horizon.pct)}">
+              <span class="challenge-bar-fill" style="width:${horizon.hasSpan ? horizon.pct.toFixed(2) : 0}%"></span>
+            </div>
+            <span class="horizon-endcap is-start ${horizon.hasSpan && horizon.pct <= 0.5 ? 'is-active' : ''}" aria-hidden="true" title="Day 1 · ${escapeHtml(fmtShortWithYear(horizon.startKey))}"></span>
+            ${
+              horizon.hasSpan
+                ? `<span class="horizon-endcap is-end ${horizon.pct >= 99.5 ? 'is-active' : ''}" style="left:${horizon.deadlinePosPct.toFixed(2)}%" aria-hidden="true" title="${escapeHtml(horizon.hasDeadline ? `Final day · ${fmtShortWithYear(horizon.deadlineKey)}` : `Last checkpoint · ${fmtShortWithYear(horizon.spanEndKey)}`)}"></span>`
+                : ''
+            }
+            ${
+              horizon.hasSpan && horizon.pct > 0.5 && horizon.pct < 99.5
+                ? `<span class="horizon-today-tick" style="left:${horizon.pct.toFixed(2)}%" title="Today · Day ${horizon.day}" aria-hidden="true"></span>`
+                : ''
+            }
+            ${horizon.checkpoints
+              .map((cp) => {
+                const allDone = cp.totalCount > 0 && cp.doneCount === cp.totalCount;
+                const cls = [
+                  'horizon-pin',
+                  `is-${cp.status}`,
+                  allDone ? 'is-complete' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+                const tip = `${cp.title} · ${fmtShortWithYear(cp.date)} (${countdownShort(cp.daysUntil)})${
+                  cp.totalCount ? ` · ${cp.doneCount}/${cp.totalCount} objectives` : ''
+                }`;
+                return `<button type="button" class="${cls}" style="left:${cp.posPct.toFixed(2)}%" data-jump-cp="${escapeHtml(cp.id)}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"><i class="horizon-pin-diamond" aria-hidden="true"></i></button>`;
+              })
+              .join('')}
           </div>
           ${
-            horizon.hasSpan
-              ? `<span class="horizon-today-dot" style="left:${Math.max(1, Math.min(99, horizon.pct)).toFixed(2)}%" title="Today · Day ${horizon.day}"></span>`
+            horizon.checkpoints.length
+              ? `<div class="horizon-labels" aria-hidden="true">${horizon.checkpoints
+                  .map((cp) => {
+                    const allDone = cp.totalCount > 0 && cp.doneCount === cp.totalCount;
+                    const align = cp.posPct <= 11 ? 'is-start' : cp.posPct >= 89 ? 'is-end' : '';
+                    const cls = [
+                      'horizon-pin-label',
+                      `is-${cp.status}`,
+                      allDone ? 'is-complete' : '',
+                      align,
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    return `<button type="button" class="${cls}" style="left:${cp.posPct.toFixed(2)}%" data-jump-cp="${escapeHtml(cp.id)}" tabindex="-1">${escapeHtml(fmtDate(cp.date, 'short'))}</button>`;
+                  })
+                  .join('')}</div>`
               : ''
           }
-          ${horizon.checkpoints
-            .map((cp) => {
-              const allDone = cp.totalCount > 0 && cp.doneCount === cp.totalCount;
-              const cls = [
-                'horizon-pin',
-                `is-${cp.status}`,
-                allDone ? 'is-complete' : '',
-              ]
-                .filter(Boolean)
-                .join(' ');
-              const tip = `${cp.title} · ${fmtShortWithYear(cp.date)} (${countdownShort(cp.daysUntil)})${
-                cp.totalCount ? ` · ${cp.doneCount}/${cp.totalCount} objectives` : ''
-              }`;
-              return `<button type="button" class="${cls}" style="left:${cp.posPct.toFixed(2)}%" data-jump-cp="${escapeHtml(cp.id)}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">
-                <i class="horizon-pin-diamond" aria-hidden="true"></i>
-                <span class="horizon-pin-label">${escapeHtml(fmtDate(cp.date, 'short'))}</span>
-              </button>`;
-            })
-            .join('')}
         </div>
 
         <div class="challenge-strip-meta">
           <span>Day 1 · ${escapeHtml(fmtShortWithYear(horizon.startKey))}</span>
           ${
             horizon.checkpoints.length
-              ? `<span class="horizon-cp-count">${horizon.checkpoints.length} checkpoint${horizon.checkpoints.length === 1 ? '' : 's'} on timeline</span>`
+              ? `<span class="horizon-cp-count">${horizon.checkpoints.length} checkpoint${horizon.checkpoints.length === 1 ? '' : 's'}</span>`
               : ''
           }
           <span class="challenge-test-tag">${

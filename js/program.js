@@ -5,9 +5,9 @@
  * - Users set their own final deadline date and intermediate checkpoints
  *   (each with its own objectives), plotted proportionally along the horizon bar.
  */
-import { getState } from './store.js?v=20261229115551';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261229115551';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261229115551';
+import { getState } from './store.js?v=20261229120518';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261229120518';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261229120518';
 export { DEFAULT_PROGRAM_START };
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -157,7 +157,7 @@ export function horizonInfo(date = new Date()) {
       status = daysUntil === 0 ? 'today' : 'next';
     }
     const rawPos = hasSpan ? (daysBetweenKeys(startKey, cp.date) / spanDays) * 100 : 50;
-    const posPct = Math.max(4, Math.min(96, rawPos));
+    const posPct = Math.max(6, Math.min(94, rawPos));
     const objs = cp.objectives;
     const doneCount = objs.filter((o) => o.done).length;
     return {
@@ -170,10 +170,10 @@ export function horizonInfo(date = new Date()) {
     };
   });
 
-  // Gentle spread so two checkpoints very close in date never stack on the exact same pixel.
+  // Keep adjacent checkpoint pins comfortably separated along the rail.
   for (let i = 1; i < checkpoints.length; i++) {
-    if (checkpoints[i].posPct - checkpoints[i - 1].posPct < 4.5) {
-      checkpoints[i].posPct = Math.min(96, checkpoints[i - 1].posPct + 4.5);
+    if (checkpoints[i].posPct - checkpoints[i - 1].posPct < 8) {
+      checkpoints[i].posPct = Math.min(94, checkpoints[i - 1].posPct + 8);
     }
   }
 
