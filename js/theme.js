@@ -14,7 +14,7 @@
     const dark = mode === 'dark' || (mode === 'system' && media.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0B1211' : '#F6F4EF');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0A0907' : '#F7F4ED');
     window.dispatchEvent(new Event('better-theme-change'));
   }
 

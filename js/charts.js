@@ -8,22 +8,22 @@ import {
   timeToMin,
   fmtDate,
   round2,
-} from './ui.js?v=20261229113906';
+} from './ui.js?v=20261229115551';
 
 const FONT =
   '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
 
-const ACCENT = '#3E6B8F';
-const ACCENT_HI = '#6290B5';
-const BRAND = '#1F6356';
+const ACCENT = '#C5932C';
+const ACCENT_HI = '#E6C370';
+const BRAND = '#A87B21';
 const GREEN = '#358E64';
 const ORANGE = '#C48D4A';
-const PURPLE = '#756091';
+const PURPLE = '#8C7456';
 const RED = '#B85442';
-const MUTED = '#6E7F79';
+const MUTED = '#7A6F5E';
 const SURFACE = 'rgba(255,255,255,0.98)';
-const BORDER = 'rgba(20,38,32,0.1)';
-const GRID = 'rgba(20,38,32,0.065)';
+const BORDER = 'rgba(38,28,12,0.1)';
+const GRID = 'rgba(38,28,12,0.065)';
 
 const registry = [];
 const ink = (name, fallback) =>
@@ -281,8 +281,8 @@ export function exerciseChart(canvas, { exercise, logs }) {
             label: 'Volume (kg)',
             data: volume,
             yAxisID: 'y1',
-            backgroundColor: 'rgba(36,103,95,0.13)',
-            hoverBackgroundColor: 'rgba(36,103,95,0.24)',
+            backgroundColor: 'rgba(197,147,44,0.18)',
+            hoverBackgroundColor: 'rgba(197,147,44,0.34)',
             borderRadius: 5,
             borderSkipped: false,
             barPercentage: 0.6,
@@ -294,12 +294,12 @@ export function exerciseChart(canvas, { exercise, logs }) {
             label: 'Top set (kg)',
             data: top,
             yAxisID: 'y',
-            borderColor: BRAND,
-            backgroundColor: BRAND,
+            borderColor: ink('--chart-brand', BRAND),
+            backgroundColor: ink('--chart-brand', BRAND),
             borderWidth: 2.4,
             pointRadius: 3,
             pointHoverRadius: 5.5,
-            pointBackgroundColor: BRAND,
+            pointBackgroundColor: ink('--chart-brand', BRAND),
             tension: 0.3,
             order: 1,
           },
@@ -374,8 +374,8 @@ export function exerciseChart(canvas, { exercise, logs }) {
         type: 'line',
         label: 'Pace (min/km)',
         data: pace,
-        borderColor: BRAND,
-        backgroundColor: BRAND,
+        borderColor: ink('--chart-brand', BRAND),
+        backgroundColor: ink('--chart-brand', BRAND),
         borderWidth: 2.2,
         pointRadius: 3,
         pointHoverRadius: 5,
@@ -390,8 +390,8 @@ export function exerciseChart(canvas, { exercise, logs }) {
         type: 'line',
         label: 'Duration (min)',
         data: logs.map((l) => Number(l.durationMin) || 0),
-        borderColor: BRAND,
-        backgroundColor: BRAND,
+        borderColor: ink('--chart-brand', BRAND),
+        backgroundColor: ink('--chart-brand', BRAND),
         borderWidth: 2.4,
         pointRadius: 3,
         tension: 0.3,
@@ -469,66 +469,221 @@ export function exerciseChart(canvas, { exercise, logs }) {
 }
 
 /* ---------------- Body weight ---------------- */
-export function weightChart(canvas, { points, goal }) {
+export function weightChart(canvas, { points = [], goal = 0, goalDate = '', checkpoints = [] }) {
   const dayMs = 86400000;
-  const dateAt = (day) => new Date(day * dayMs).toISOString().slice(0, 10);
-  const readings = points.map(({ date, weight }) => ({ x: Date.parse(date) / dayMs, y: weight }));
-  const dayPadding = Math.max(1, Math.round((readings.at(-1).x - readings[0].x) * .025));
-  const values = points.map((point) => point.weight);
-  const all = goal > 0 ? [...values, goal] : values;
-  const low = Math.floor(Math.min(...all) - 1);
-  const high = Math.ceil(Math.max(...all) + 1);
-  const datasets = [
-    {
-      label: 'Weight',
+  const toDay = (iso) => Math.round(Date.parse(`${iso}T12:00:00Z`) / dayMs);
+  const dateAt = (day) => new Date(Math.round(day) * dayMs).toISOString().slice(0, 10);
+
+  const readings = points.map(({ date, weight }) => ({ x: toDay(date), y: weight, date }));
+  const cpPoints = (checkpoints || []).map((cp) => ({
+    x: toDay(cp.date),
+    y: cp.weight,
+    date: cp.date,
+    label: cp.label || '',
+  }));
+  const hasGoalPoint = goal > 0 && /^\d{4}-\d{2}-\d{2}$/.test(goalDate || '');
+  const goalPoint = hasGoalPoint ? { x: toDay(goalDate), y: goal, date: goalDate, label: 'Final goal' } : null;
+
+  const allX = [
+    ...readings.map((p) => p.x),
+    ...cpPoints.map((p) => p.x),
+    ...(goalPoint ? [goalPoint.x] : []),
+  ];
+  const allY = [
+    ...readings.map((p) => p.y),
+    ...cpPoints.map((p) => p.y),
+    ...(goal > 0 ? [goal] : []),
+  ];
+  if (!allX.length || !allY.length) return null;
+
+  const minX = Math.min(...allX);
+  const maxX = Math.max(...allX);
+  const spanX = Math.max(1, maxX - minX);
+  const dayPadding = Math.max(1, Math.round(spanX * 0.06));
+  const low = Math.floor(Math.min(...allY) - 1);
+  const high = Math.ceil(Math.max(...allY) + 1.5);
+
+  const brandInk = ink('--chart-brand', '#A87B21');
+  const goalInk = ink('--chart-weight-goal', '#D4A53C');
+  const surfaceInk = ink('--surface', '#ffffff');
+  const textInk = ink('--heading-ink', '#19150E');
+
+  const datasets = [];
+
+  if (readings.length) {
+    datasets.push({
+      label: 'Weigh-in',
       data: readings,
-      borderColor: ink('--chart-brand', '#24675F'),
-      backgroundColor: areaFill(canvas, 'rgba(36,103,95,0.18)'),
+      borderColor: brandInk,
+      backgroundColor: areaFill(canvas, 'rgba(197,147,44,0.2)'),
       fill: true,
       borderWidth: 2.6,
-      pointRadius: (ctx) => ctx.dataIndex === points.length - 1 ? 5 : points.length > 60 ? 0 : 3,
-      pointHoverRadius: 6,
-      pointBackgroundColor: ink('--chart-brand', '#24675F'),
-      pointBorderColor: ink('--surface', '#ffffff'),
-      pointBorderWidth: 1.5,
+      pointRadius: (ctx) => (ctx.dataIndex === readings.length - 1 ? 5 : readings.length > 60 ? 0 : 3.2),
+      pointHoverRadius: 6.5,
+      pointBackgroundColor: brandInk,
+      pointBorderColor: surfaceInk,
+      pointBorderWidth: 1.6,
       cubicInterpolationMode: 'monotone',
-    },
-  ];
+      order: 2,
+    });
+  }
+
+  // Target path connecting latest weigh-in (or earliest checkpoint) through checkpoints to final goal
+  const pathNodes = [];
+  const lastReading = readings.length ? readings[readings.length - 1] : null;
+  if (lastReading && (cpPoints.length || goalPoint)) {
+    pathNodes.push({ x: lastReading.x, y: lastReading.y });
+  }
+  const futureTargets = [
+    ...cpPoints.filter((cp) => !lastReading || cp.x >= lastReading.x),
+    ...(goalPoint && (!lastReading || goalPoint.x >= lastReading.x) ? [goalPoint] : []),
+  ].sort((a, b) => a.x - b.x);
+  if (!lastReading) {
+    for (const node of [...cpPoints, ...(goalPoint ? [goalPoint] : [])].sort((a, b) => a.x - b.x)) {
+      pathNodes.push({ x: node.x, y: node.y });
+    }
+  } else {
+    for (const node of futureTargets) pathNodes.push({ x: node.x, y: node.y });
+  }
+  if (pathNodes.length >= 2) {
+    datasets.push({
+      label: 'Target path',
+      data: pathNodes,
+      borderColor: goalInk,
+      borderDash: [5, 4],
+      borderWidth: 1.7,
+      fill: false,
+      pointRadius: 0,
+      pointHitRadius: 0,
+      pointHoverRadius: 0,
+      tension: 0.15,
+      order: 3,
+    });
+  }
+
+  if (cpPoints.length) {
+    datasets.push({
+      label: 'Checkpoint',
+      data: cpPoints,
+      showLine: false,
+      borderColor: surfaceInk,
+      backgroundColor: goalInk,
+      borderWidth: 2,
+      pointStyle: 'rectRot',
+      pointRadius: 6.5,
+      pointHoverRadius: 8.5,
+      pointHitRadius: 12,
+      order: 1,
+    });
+  }
+
+  if (goalPoint) {
+    datasets.push({
+      label: 'Final goal',
+      data: [goalPoint],
+      showLine: false,
+      borderColor: brandInk,
+      backgroundColor: surfaceInk,
+      borderWidth: 2.8,
+      pointStyle: 'circle',
+      pointRadius: 7,
+      pointHoverRadius: 9,
+      pointHitRadius: 14,
+      order: 0,
+    });
+  }
+
   return mount(canvas, {
     type: 'line',
     data: { datasets },
     plugins: [{
-      id: 'weightGoalLine',
+      id: 'weightGoalAndCheckpoints',
       afterDatasetsDraw({ ctx, scales, chartArea }) {
-        if (!(goal > 0)) return;
-        const y = scales.y.getPixelForValue(goal);
-        if (y < chartArea.top || y > chartArea.bottom) return;
         ctx.save();
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = ink('--chart-weight-goal', '#a67a37');
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(chartArea.left, y);
-        ctx.lineTo(chartArea.right, y);
-        ctx.stroke();
+        // Horizontal target reference line
+        if (goal > 0) {
+          const y = scales.y.getPixelForValue(goal);
+          if (y >= chartArea.top && y <= chartArea.bottom) {
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = goalInk;
+            ctx.globalAlpha = 0.72;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, y);
+            ctx.lineTo(chartArea.right, y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.setLineDash([]);
+          }
+        }
+
+        // Floating crisp pills for checkpoints and final goal
+        const badges = [
+          ...cpPoints.map((cp) => ({
+            x: scales.x.getPixelForValue(cp.x),
+            y: scales.y.getPixelForValue(cp.y),
+            text: `${Number(cp.y.toFixed(2))} kg`,
+            isGoal: false,
+          })),
+          ...(goalPoint
+            ? [{
+                x: scales.x.getPixelForValue(goalPoint.x),
+                y: scales.y.getPixelForValue(goalPoint.y),
+                text: `Goal ${Number(goalPoint.y.toFixed(2))} kg`,
+                isGoal: true,
+              }]
+            : []),
+        ].filter((b) => b.x >= chartArea.left - 8 && b.x <= chartArea.right + 8);
+
+        ctx.font = `600 10px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const placed = [];
+        for (const item of badges) {
+          const w = ctx.measureText(item.text).width + 12;
+          const h = 18;
+          let cx = Math.max(chartArea.left + w / 2 + 2, Math.min(chartArea.right - w / 2 - 2, item.x));
+          let cy = item.y - 18;
+          if (cy - h / 2 < chartArea.top + 2) cy = item.y + 18;
+          for (const prev of placed) {
+            if (Math.abs(cx - prev.cx) < (w + prev.w) / 2 + 6 && Math.abs(cy - prev.cy) < h + 6) {
+              cy = prev.cy - (h + 6);
+              if (cy - h / 2 < chartArea.top + 2) cy = prev.cy + h + 6;
+            }
+          }
+          placed.push({ cx, cy, w });
+          const rx = cx - w / 2;
+          const ry = cy - h / 2;
+          ctx.fillStyle = item.isGoal ? brandInk : surfaceInk;
+          ctx.strokeStyle = goalInk;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(rx, ry, w, h, 9);
+          else ctx.rect(rx, ry, w, h);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = item.isGoal ? ink('--key-ink', '#FFFDF7') : textInk;
+          ctx.fillText(item.text, cx, cy + 0.5);
+        }
         ctx.restore();
       },
     }],
     options: {
       responsive: true,
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      layout: { padding: { top: 22, right: 10 } },
+      interaction: { mode: 'nearest', axis: 'xy', intersect: false },
       scales: baseScales({
         x: {
           type: 'linear',
-          min: readings[0].x - dayPadding,
-          max: readings.at(-1).x + dayPadding,
+          min: minX - dayPadding,
+          max: maxX + dayPadding,
           ticks: {
-            color: ink('--muted', '#596860'),
+            color: ink('--muted', MUTED),
             precision: 0,
             maxTicksLimit: 6,
             maxRotation: 0,
             padding: 9,
-            callback: (value) => readings.length === 1 && value !== readings[0].x ? '' : fmtDate(dateAt(value), 'short'),
+            callback: (value) => (allX.length === 1 && value !== allX[0] ? '' : fmtDate(dateAt(value), 'short')),
           },
         },
         y: {
@@ -538,7 +693,7 @@ export function weightChart(canvas, { points, goal }) {
             precision: 2,
             padding: 8,
             maxTicksLimit: 6,
-            color: ink('--muted', '#596860'),
+            color: ink('--muted', MUTED),
             font: { size: 10 },
             callback: (value) => `${value}`,
           },
@@ -547,10 +702,17 @@ export function weightChart(canvas, { points, goal }) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          filter: (item) => item.dataset.label !== 'Target path',
           callbacks: {
             title: ([entry]) => fmtDate(dateAt(entry.parsed.x), 'full'),
-            label: (ctx) =>
-              `${ctx.dataset.label}: ${Number(Number(ctx.parsed.y).toFixed(2))} kg`,
+            label: (ctx) => {
+              const raw = ctx.raw || {};
+              const val = `${Number(Number(ctx.parsed.y).toFixed(2))} kg`;
+              if (ctx.dataset.label === 'Checkpoint') {
+                return raw.label ? `Checkpoint (${raw.label}): ${val}` : `Checkpoint: ${val}`;
+              }
+              return `${ctx.dataset.label}: ${val}`;
+            },
           },
         },
       },
@@ -569,8 +731,8 @@ export function mobilityChart(canvas, { weeks }) {
         {
           label: 'Stretch',
           data: weeks.map((w) => w.stretch),
-          backgroundColor: 'rgba(62,138,104,0.82)',
-          hoverBackgroundColor: 'rgba(46,118,86,0.96)',
+          backgroundColor: 'rgba(218,176,84,0.85)',
+          hoverBackgroundColor: 'rgba(200,156,62,0.98)',
           borderRadius: 7,
           borderSkipped: false,
           barPercentage: weeks.length === 1 ? 0.78 : 0.7,
@@ -580,8 +742,8 @@ export function mobilityChart(canvas, { weeks }) {
         {
           label: 'Core',
           data: weeks.map((w) => w.core),
-          backgroundColor: 'rgba(196,149,72,0.85)',
-          hoverBackgroundColor: 'rgba(176,128,54,0.98)',
+          backgroundColor: 'rgba(148,108,42,0.78)',
+          hoverBackgroundColor: 'rgba(132,94,34,0.95)',
           borderRadius: 7,
           borderSkipped: false,
           barPercentage: weeks.length === 1 ? 0.78 : 0.7,

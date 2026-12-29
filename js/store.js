@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261229113906';
-import { toast } from './ui.js?v=20261229113906';
+import { api } from './api.js?v=20261229115551';
+import { toast } from './ui.js?v=20261229115551';
 
 let state = null;
 let listeners = new Set();
@@ -11,20 +11,26 @@ let syncStarted = false;
 let remoteToastAt = 0;
 let pendingNotify = false;
 
-export function initStore(initial) {
-  if (initial) {
-    if (!Array.isArray(initial.stretchLogs)) initial.stretchLogs = [];
-    if (!Array.isArray(initial.coreLogs)) initial.coreLogs = [];
-    if (!initial.weightLogs || typeof initial.weightLogs !== 'object' || Array.isArray(initial.weightLogs)) {
-      initial.weightLogs = {};
-    }
-    if (!Array.isArray(initial.taskGroups)) initial.taskGroups = [];
-    if (!Array.isArray(initial.objectives)) initial.objectives = [];
-    if (!initial.settings || typeof initial.settings !== 'object') initial.settings = {};
-    if (!(Number(initial.settings.corePerWeek) > 0)) initial.settings.corePerWeek = 3;
-    if (!(Number(initial.settings.weightGoal) > 0)) initial.settings.weightGoal = 0;
-    if (typeof initial.settings.weightGoalDate !== 'string') initial.settings.weightGoalDate = '';
+function normalizeState(s) {
+  if (!s) return;
+  if (!Array.isArray(s.stretchLogs)) s.stretchLogs = [];
+  if (!Array.isArray(s.coreLogs)) s.coreLogs = [];
+  if (!s.weightLogs || typeof s.weightLogs !== 'object' || Array.isArray(s.weightLogs)) {
+    s.weightLogs = {};
   }
+  if (!Array.isArray(s.weightCheckpoints)) s.weightCheckpoints = [];
+  if (!Array.isArray(s.taskGroups)) s.taskGroups = [];
+  if (!Array.isArray(s.objectives)) s.objectives = [];
+  if (!Array.isArray(s.checkpoints)) s.checkpoints = [];
+  if (!s.settings || typeof s.settings !== 'object') s.settings = {};
+  if (!(Number(s.settings.corePerWeek) > 0)) s.settings.corePerWeek = 3;
+  if (!(Number(s.settings.weightGoal) > 0)) s.settings.weightGoal = 0;
+  if (typeof s.settings.weightGoalDate !== 'string') s.settings.weightGoalDate = '';
+  if (typeof s.settings.programDeadline !== 'string') s.settings.programDeadline = '';
+}
+
+export function initStore(initial) {
+  normalizeState(initial);
   state = initial;
 }
 
@@ -54,6 +60,7 @@ export function update(mutator) {
 /** Replace the whole state (after conflict / external reload). */
 export function replaceState(next) {
   if (!next) return;
+  normalizeState(next);
   state = next;
   notify();
 }
@@ -111,6 +118,7 @@ export function applyRemoteState(next, { silent = false } = {}) {
     return;
   }
   const busy = isUiBusy();
+  normalizeState(next);
   state = next;
   if (busy) {
     notifyWhenDoneEditing();

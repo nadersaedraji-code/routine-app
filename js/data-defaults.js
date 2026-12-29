@@ -1,4 +1,4 @@
-export const DEFAULT_PROGRAM_START = '2026-12-28';
+export const DEFAULT_PROGRAM_START = '2026-12-29';
 
 export function freshState(now = new Date()) {
   return {
@@ -12,6 +12,7 @@ export function freshState(now = new Date()) {
       weightGoal: 0,
       weightGoalDate: '',
       programStart: DEFAULT_PROGRAM_START,
+      programDeadline: '',
     },
     habits: [],
     habitChecks: {},
@@ -22,7 +23,9 @@ export function freshState(now = new Date()) {
     stretchLogs: [],
     coreLogs: [],
     weightLogs: {},
+    weightCheckpoints: [],
     taskGroups: [],
     objectives: [],
+    checkpoints: [],
   };
 }

@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229113906';
+import { getState, update } from '../store.js?v=20261229115551';
 import {
   $,
   $$,
@@ -10,6 +10,9 @@ import {
   emptyState,
   uid,
   todayISO,
+  isoDate,
+  addDays,
+  parseISO,
   sleepTimesForDate,
   fmtDate,
   fmtDuration,
@@ -20,7 +23,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261229113906';
+} from '../ui.js?v=20261229115551';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -29,8 +32,8 @@ import {
   todayIndexInWeek,
   programStartsIn,
   programStartKey,
-  challengeInfo,
-} from '../program.js?v=20261229113906';
+  horizonInfo,
+} from '../program.js?v=20261229115551';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -39,10 +42,190 @@ function normalizeObjectives(state) {
   return state.objectives;
 }
 
+function normalizeCheckpoints(state) {
+  if (!Array.isArray(state.checkpoints)) state.checkpoints = [];
+  return state.checkpoints;
+}
+
+function fmtShortWithYear(iso) {
+  if (!iso) return '';
+  const d = parseISO(iso);
+  const nowYear = new Date().getFullYear();
+  return d.getFullYear() === nowYear
+    ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function countdownShort(days) {
+  if (days == null) return '—';
+  if (days < 0) return `${Math.abs(days)}d ago`;
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `In ${days} days`;
+}
+
+function openDeadlineModal() {
+  const state = getState();
+  const current = state.settings?.programDeadline || '';
+  const start = programStartKey();
+  const minDate = start > todayISO() ? start : todayISO();
+  const quick30 = isoDate(addDays(new Date(), 30));
+  const quick60 = isoDate(addDays(new Date(), 60));
+  const quick90 = isoDate(addDays(new Date(), 90));
+
+  formModal({
+    title: current ? 'Edit final deadline' : 'Set your final deadline',
+    body: `
+      <div class="field">
+        <label for="program-deadline-input">Final deadline date</label>
+        <input class="input" id="program-deadline-input" name="deadline" type="date"
+          min="${escapeHtml(minDate)}" value="${escapeHtml(current)}" />
+      </div>
+      <div class="deadline-presets">
+        <button type="button" class="btn btn-secondary btn-sm" data-preset-date="${quick30}">+30 days (${escapeHtml(fmtDate(quick30, 'short'))})</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset-date="${quick60}">+60 days (${escapeHtml(fmtDate(quick60, 'short'))})</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset-date="${quick90}">+90 days (${escapeHtml(fmtDate(quick90, 'short'))})</button>
+      </div>
+      <p class="tiny faint mt-3">Your program started on ${escapeHtml(fmtDate(start, 'full'))}. Add checkpoints along the way to break your goal into milestones.</p>`,
+    submitText: 'Save deadline',
+    extraHtml: current ? `<button type="button" class="btn btn-ghost" id="clear-deadline-btn" style="margin-right:auto">Clear</button>` : '',
+    onMount: (backdrop) => {
+      const input = $('#program-deadline-input', backdrop);
+      $$('[data-preset-date]', backdrop).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (input) input.value = btn.dataset.presetDate;
+        });
+      });
+      $('#clear-deadline-btn', backdrop)?.addEventListener('click', () => {
+        update((s) => {
+          s.settings.programDeadline = '';
+        });
+        toast('Deadline cleared');
+        backdrop.querySelector('[data-close]')?.click();
+      });
+    },
+    onSubmit: (data) => {
+      const value = (data.deadline || '').trim();
+      if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        toast('Choose a valid deadline date', 'error');
+        return false;
+      }
+      if (value && value < start) {
+        toast('Deadline must be on or after Day 1', 'error');
+        return false;
+      }
+      update((s) => {
+        s.settings.programDeadline = value;
+      });
+      toast(value ? `Deadline set to ${fmtShortWithYear(value)}` : 'Deadline cleared');
+    },
+  });
+}
+
+function openCheckpointModal(existing = null) {
+  const start = programStartKey();
+  const deadline = getState().settings?.programDeadline || '';
+  const defaultDate = existing?.date || (deadline && deadline > todayISO()
+    ? isoDate(addDays(new Date(), Math.max(7, Math.round((parseISO(deadline) - new Date()) / (2 * 86400000)))))
+    : isoDate(addDays(new Date(), 14)));
+
+  formModal({
+    title: existing ? 'Edit checkpoint' : 'Add checkpoint',
+    body: `
+      <div class="field">
+        <label for="cp-title">Checkpoint name</label>
+        <input class="input" id="cp-title" name="title" placeholder="e.g. Phase 1 · First month review"
+          value="${escapeHtml(existing?.title || '')}" maxlength="80" required />
+      </div>
+      <div class="field">
+        <label for="cp-date">Checkpoint date</label>
+        <input class="input" id="cp-date" name="date" type="date"
+          min="${escapeHtml(start)}" value="${escapeHtml(defaultDate)}" required />
+      </div>
+      ${
+        existing
+          ? ''
+          : `<div class="field">
+              <label for="cp-objs">Objectives for this checkpoint (optional, one per line)</label>
+              <textarea class="input" id="cp-objs" name="objectives" rows="3" placeholder="Hit 80 kg bench&#10;Run 5 km under 26 min&#10;Consistent 07:00 wake-up"></textarea>
+            </div>`
+      }`,
+    submitText: existing ? 'Save checkpoint' : 'Add checkpoint',
+    onSubmit: (data) => {
+      const title = (data.title || '').trim();
+      const date = (data.date || '').trim();
+      if (!title) {
+        toast('Give the checkpoint a name', 'error');
+        return false;
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        toast('Choose a valid date', 'error');
+        return false;
+      }
+      const now = new Date().toISOString();
+      update((s) => {
+        const list = normalizeCheckpoints(s);
+        if (existing) {
+          const target = list.find((x) => x.id === existing.id);
+          if (!target) return;
+          target.title = title;
+          target.date = date;
+          target.updatedAt = now;
+        } else {
+          const lines = String(data.objectives || '')
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+          list.push({
+            id: uid('cp'),
+            title,
+            date,
+            objectives: lines.map((text) => ({
+              id: uid('cpo'),
+              title: text.slice(0, 120),
+              done: false,
+            })),
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+        list.sort((a, b) => a.date.localeCompare(b.date));
+      });
+      toast(existing ? 'Checkpoint updated' : 'Checkpoint added');
+    },
+  });
+}
+
+function openCheckpointObjectiveModal(checkpointId, existing) {
+  formModal({
+    title: 'Edit checkpoint objective',
+    body: `
+      <div class="field">
+        <label for="cpo-title">Objective</label>
+        <input class="input" id="cpo-title" name="title" value="${escapeHtml(existing?.title || '')}" maxlength="120" required />
+      </div>`,
+    submitText: 'Save',
+    onSubmit: (data) => {
+      const title = (data.title || '').trim();
+      if (!title) {
+        toast('Write down the objective first', 'error');
+        return false;
+      }
+      update((s) => {
+        const cp = normalizeCheckpoints(s).find((c) => c.id === checkpointId);
+        const obj = cp?.objectives?.find((o) => o.id === existing.id);
+        if (obj) obj.title = title;
+      });
+      toast('Objective updated');
+    },
+  });
+}
+
 function openObjectiveModal(existing = null) {
   const currentCat = existing?.category || '';
+  const deadline = getState().settings?.programDeadline || '';
   formModal({
-    title: existing ? 'Edit 79-day objective' : 'New 79-day objective',
+    title: existing ? 'Edit final objective' : 'New final objective',
     body: `
       <div class="field">
         <label for="obj-title">Objective</label>
@@ -66,8 +249,10 @@ function openObjectiveModal(existing = null) {
         </div>
       </div>
       <div class="field">
-        <label for="obj-note">How you will test it (optional)</label>
-        <textarea class="input" id="obj-note" name="note" rows="2" placeholder="Criteria or notes for test day…">${escapeHtml(existing?.note || '')}</textarea>
+        <label for="obj-note">Notes / how to verify (optional)</label>
+        <textarea class="input" id="obj-note" name="note" rows="2" placeholder="${
+          deadline ? `Criteria for ${fmtShortWithYear(deadline)}…` : 'Criteria or notes…'
+        }">${escapeHtml(existing?.note || '')}</textarea>
       </div>`,
     submitText: existing ? 'Save objective' : 'Add objective',
     onSubmit: (data) => {
@@ -113,20 +298,20 @@ function launchDial(startDate, upcoming) {
     <svg viewBox="0 0 250 250" class="launch-engraving" aria-hidden="true">
       <defs>
         <radialGradient id="launch-bloom">
-          <stop stop-color="#568467" stop-opacity=".55"/>
-          <stop offset="1" stop-color="#122e24" stop-opacity=".8"/>
+          <stop stop-color="#c99a3e" stop-opacity=".42"/>
+          <stop offset="1" stop-color="#14110b" stop-opacity=".86"/>
         </radialGradient>
         <linearGradient id="launch-brass" x2="80%" y2="100%">
-          <stop stop-color="#f0ce8b"/>
-          <stop offset="1" stop-color="#a1814c"/>
+          <stop stop-color="#f6de9c"/>
+          <stop offset="1" stop-color="#b2822b"/>
         </linearGradient>
       </defs>
-      <circle cx="125" cy="125" r="99" fill="url(#launch-bloom)" stroke="#d5c294" stroke-opacity=".24"/>
-      <circle cx="125" cy="125" r="111" fill="none" stroke="#d5c294" stroke-opacity=".35" stroke-dasharray="1 5"/>
-      <circle cx="125" cy="125" r="79" fill="none" stroke="#d5c294" stroke-opacity=".20"/>
-      <path d="M125 26a99 99 0 0 1 86 50" fill="none" stroke="url(#launch-brass)" stroke-width="2"/>
-      <path d="M39 174a99 99 0 0 0 86 50" fill="none" stroke="url(#launch-brass)" stroke-width="1" opacity=".6"/>
-      <circle cx="211" cy="76" r="3.4" fill="#f0ce8b"/>
+      <circle cx="125" cy="125" r="99" fill="url(#launch-bloom)" stroke="#e6c370" stroke-opacity=".28"/>
+      <circle cx="125" cy="125" r="111" fill="none" stroke="#e6c370" stroke-opacity=".38" stroke-dasharray="1 5"/>
+      <circle cx="125" cy="125" r="79" fill="none" stroke="#e6c370" stroke-opacity=".22"/>
+      <path d="M125 26a99 99 0 0 1 86 50" fill="none" stroke="url(#launch-brass)" stroke-width="2.2"/>
+      <path d="M39 174a99 99 0 0 0 86 50" fill="none" stroke="url(#launch-brass)" stroke-width="1.1" opacity=".6"/>
+      <circle cx="211" cy="76" r="3.6" fill="#f6de9c"/>
     </svg>
     <div class="launch-readout">
       <span class="launch-readout-kicker">Week 1</span>
@@ -147,7 +332,7 @@ export function render(root) {
   const startsIn = programStartsIn(now);
   const preStart = startsIn > 0;
   const startCopy = startsIn === 1 ? 'starts tomorrow' : `starts in ${startsIn} days`;
-  const ch = challengeInfo(now);
+  const horizon = horizonInfo(now);
   const objectives = normalizeObjectives(state);
   const objDone = objectives.filter((o) => o.done).length;
   const objTotal = objectives.length;
@@ -207,6 +392,29 @@ export function render(root) {
   const todayPct = todaySessions.length ? (doneToday / todaySessions.length) * 100 : 0;
   const stretchPct = Math.min(100, (stretchCount / stretchTarget) * 100);
 
+  const nextCp = horizon.nextCheckpoint;
+  const deadlineValueHtml = horizon.hasDeadline
+    ? horizon.isPastDeadline
+      ? `Reached`
+      : horizon.isDeadlineToday
+      ? `0<em> days · Today</em>`
+      : `${horizon.daysLeft}<em> ${horizon.daysLeft === 1 ? 'day' : 'days'} left</em>`
+    : `<span class="horizon-unset">Not set</span>`;
+  const deadlineSub = horizon.hasDeadline
+    ? `Final day · ${fmtShortWithYear(horizon.deadlineKey)}`
+    : 'Pick your target end date';
+
+  const nextCpValueHtml = nextCp
+    ? nextCp.daysUntil === 0
+      ? `0<em> days · Today</em>`
+      : `${nextCp.daysUntil}<em> ${nextCp.daysUntil === 1 ? 'day' : 'days'}</em>`
+    : `<span class="horizon-unset">${horizon.checkpoints.length ? 'All passed' : 'None yet'}</span>`;
+  const nextCpSub = nextCp
+    ? `${nextCp.title} · ${fmtShortWithYear(nextCp.date)}`
+    : horizon.checkpoints.length
+    ? `${horizon.checkpoints.length} checkpoint${horizon.checkpoints.length === 1 ? '' : 's'} logged`
+    : 'Add milestones along the bar';
+
   root.innerHTML = `
     <section class="poster poster-today${launch ? ' poster-launch' : ''}">
       <div class="poster-body">
@@ -217,14 +425,21 @@ export function render(root) {
           <span class="glass-chip"><i class="live-dot"></i> ${
             preStart ? `Week ${weekNum} ${startCopy}` : `Week ${weekNum} · Day ${todayIndex + 1}`
           }</span>
-          <a class="glass-chip challenge-chip" href="#objectives-section" data-jump-objectives>${icon('target')} ${escapeHtml(ch.chipLabel)}</a>
+          <a class="glass-chip challenge-chip" href="#objectives-section" data-jump-objectives>${icon('target')} ${escapeHtml(horizon.chipLabel)}</a>
+          ${
+            nextCp
+              ? `<a class="glass-chip challenge-chip is-checkpoint-chip" href="#cp-${escapeHtml(nextCp.id)}" data-jump-cp="${escapeHtml(nextCp.id)}">${icon('flag')} ${
+                  nextCp.daysUntil === 0 ? 'Checkpoint today' : `Next · ${nextCp.daysUntil}d`
+                }</a>`
+              : ''
+          }
         </div>
         <h1 class="poster-title">${preStart ? 'A fresh <em>start.</em>' : firstDay && launch ? 'Day <em>one.</em>' : 'Your day<em>.</em>'}</h1>
         <p class="poster-sub">${
           preStart
              ? `Day 1 is ${escapeHtml(fmtDate(startDate, 'full'))}. You can plan your first week now.`
              : firstDay && launch && !todaySessions.length
-             ? 'Your first week starts today. Log your sleep or plan your first workout.'
+             ? 'Your program starts today. Set your deadline, add checkpoints, or log your first session.'
             : todaySessions.length
             ? `${todaySessions.length} ${todaySessions.length === 1 ? 'session' : 'sessions'} planned today · ${doneToday} complete.`
             : 'No sessions on your plan today.'
@@ -244,8 +459,8 @@ export function render(root) {
           exercise: todayPct,
           stand: stretchPct,
           centerText: `${consistency}%`,
-           label: 'Progress',
-           size: window.innerWidth < 640 ? 140 : 220,
+          label: 'Progress',
+          size: window.innerWidth < 640 ? 140 : 220,
         })}
         <div class="dial-caption"><span>Plan</span><span>Today</span><span>Stretch</span></div>
       </div>`}
@@ -257,28 +472,75 @@ export function render(root) {
         }</span></div>
         <div class="poster-stat"><b>${sleepMinutes != null ? fmtDuration(sleepMinutes) : '—'}</b><span>Last night’s sleep</span></div>
       </div>
-      <section class="challenge-strip" aria-label="${ch.totalDays}-day countdown">
-        <div class="challenge-strip-top">
-          <div class="challenge-strip-left">
-            <span class="challenge-kicker">${ch.totalDays}-day journey</span>
-            <span class="challenge-day-label">${escapeHtml(ch.subline)}</span>
+
+      <section class="challenge-strip horizon-frame" aria-label="Program deadline and checkpoints">
+        <div class="horizon-header">
+          <div class="horizon-counters">
+            <div class="horizon-counter">
+              <span class="challenge-kicker">Until final day</span>
+              <strong class="challenge-countdown">${deadlineValueHtml}</strong>
+              <span class="horizon-counter-sub">${escapeHtml(deadlineSub)}</span>
+            </div>
+            <span class="horizon-divider" aria-hidden="true"></span>
+            <div class="horizon-counter">
+              <span class="challenge-kicker">Next checkpoint</span>
+              <strong class="challenge-countdown is-cp">${nextCpValueHtml}</strong>
+              <span class="horizon-counter-sub">${escapeHtml(nextCpSub)}</span>
+            </div>
           </div>
-          <div class="challenge-strip-right">
-            <strong class="challenge-countdown">${
-              ch.status === 'active' || ch.status === 'final'
-                ? `${ch.daysLeft}<em> ${ch.daysLeft === 1 ? 'day' : 'days'} left</em>`
-                : escapeHtml(ch.headline)
-            }</strong>
+          <div class="horizon-controls">
+            <button type="button" class="horizon-pill-btn" data-set-deadline>${icon('calendar')} ${horizon.hasDeadline ? 'Edit deadline' : 'Set deadline'}</button>
+            <button type="button" class="horizon-pill-btn is-gold" data-add-checkpoint>${icon('plus')} Checkpoint</button>
           </div>
         </div>
-        <div class="challenge-bar" role="progressbar" aria-label="${ch.totalDays}-day progress" aria-valuemin="0" aria-valuemax="${ch.totalDays}" aria-valuenow="${ch.day}">
-          <span class="challenge-bar-fill" style="width:${ch.pct}%"></span>
+
+        <div class="horizon-track-wrap ${horizon.checkpoints.length ? 'has-pins' : ''}">
+          <div class="challenge-bar horizon-bar" role="progressbar" aria-label="Journey timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(horizon.pct)}">
+            <span class="challenge-bar-fill" style="width:${horizon.hasSpan ? Math.max(2, horizon.pct).toFixed(2) : 0}%"></span>
+          </div>
+          ${
+            horizon.hasSpan
+              ? `<span class="horizon-today-dot" style="left:${Math.max(1, Math.min(99, horizon.pct)).toFixed(2)}%" title="Today · Day ${horizon.day}"></span>`
+              : ''
+          }
+          ${horizon.checkpoints
+            .map((cp) => {
+              const allDone = cp.totalCount > 0 && cp.doneCount === cp.totalCount;
+              const cls = [
+                'horizon-pin',
+                `is-${cp.status}`,
+                allDone ? 'is-complete' : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
+              const tip = `${cp.title} · ${fmtShortWithYear(cp.date)} (${countdownShort(cp.daysUntil)})${
+                cp.totalCount ? ` · ${cp.doneCount}/${cp.totalCount} objectives` : ''
+              }`;
+              return `<button type="button" class="${cls}" style="left:${cp.posPct.toFixed(2)}%" data-jump-cp="${escapeHtml(cp.id)}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">
+                <i class="horizon-pin-diamond" aria-hidden="true"></i>
+                <span class="horizon-pin-label">${escapeHtml(fmtDate(cp.date, 'short'))}</span>
+              </button>`;
+            })
+            .join('')}
         </div>
+
         <div class="challenge-strip-meta">
-          <span>Day 1 · ${escapeHtml(fmtDate(ch.startKey, 'short'))}</span>
-          <span class="challenge-test-tag">End · ${escapeHtml(fmtDate(ch.testKey, 'short'))}</span>
+          <span>Day 1 · ${escapeHtml(fmtShortWithYear(horizon.startKey))}</span>
+          ${
+            horizon.checkpoints.length
+              ? `<span class="horizon-cp-count">${horizon.checkpoints.length} checkpoint${horizon.checkpoints.length === 1 ? '' : 's'} on timeline</span>`
+              : ''
+          }
+          <span class="challenge-test-tag">${
+            horizon.hasDeadline
+              ? `Final day · ${escapeHtml(fmtShortWithYear(horizon.deadlineKey))}`
+              : horizon.spanEndKey
+              ? `Last checkpoint · ${escapeHtml(fmtShortWithYear(horizon.spanEndKey))}`
+              : 'No deadline set'
+          }</span>
         </div>
       </section>
+
       <section class="week-atlas" aria-labelledby="atlas-title">
         <header><h2 id="atlas-title">Week in view</h2><span>Tap a day to explore</span></header>
         <div class="atlas-grid">
@@ -448,12 +710,83 @@ export function render(root) {
     </div>
 
     <div class="section-heading">
-      <h2>${ch.totalDays}-day objectives</h2>
-      <span>${escapeHtml(ch.chipLabel)}</span>
+      <h2>Checkpoints &amp; objectives</h2>
+      <span>${escapeHtml(horizon.chipLabel)}</span>
     </div>
-    <section class="card objectives-card" id="objectives-section" aria-label="${ch.totalDays}-day objectives">
+
+    <section class="card checkpoints-panel" id="objectives-section" aria-label="Program checkpoints">
       <div class="card-head">
-        <div class="card-title objectives">${icon('trophy')} Goals for ${escapeHtml(fmtDate(ch.testKey, 'short'))}</div>
+        <div class="card-title checkpoints">${icon('flag')} Milestones &amp; checkpoints</div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary btn-sm" data-set-deadline>${icon('calendar')} ${horizon.hasDeadline ? 'Edit deadline' : 'Set deadline'}</button>
+          <button type="button" class="btn btn-primary btn-sm" data-add-checkpoint>${icon('plus')} Add checkpoint</button>
+        </div>
+      </div>
+      ${
+        horizon.checkpoints.length
+          ? `<div class="cp-list">${horizon.checkpoints
+              .map((cp) => {
+                const cpPct = cp.totalCount ? Math.round((cp.doneCount / cp.totalCount) * 100) : 0;
+                const badgeTone = cp.status === 'next' || cp.status === 'today' ? 'amber' : 'muted';
+                return `<article class="cp-card is-${cp.status}" id="cp-${escapeHtml(cp.id)}" data-cp-id="${escapeHtml(cp.id)}">
+                  <div class="cp-card-head">
+                    <div class="cp-card-meta">
+                      <span class="cp-date-pill">${escapeHtml(fmtShortWithYear(cp.date))}</span>
+                      <span class="badge ${badgeTone}">${
+                        cp.status === 'next'
+                          ? `Next · ${countdownShort(cp.daysUntil)}`
+                          : countdownShort(cp.daysUntil)
+                      }</span>
+                      ${cp.totalCount ? `<span class="cp-count-tag">${cp.doneCount}/${cp.totalCount} done</span>` : ''}
+                    </div>
+                    <div class="cp-card-actions">
+                      <button type="button" class="icon-btn" data-cp-edit="${escapeHtml(cp.id)}" title="Edit checkpoint" aria-label="Edit ${escapeHtml(cp.title)}">${icon('pencil')}</button>
+                      <button type="button" class="icon-btn danger" data-cp-del="${escapeHtml(cp.id)}" title="Delete checkpoint" aria-label="Delete ${escapeHtml(cp.title)}">${icon('trash')}</button>
+                    </div>
+                  </div>
+                  <h3 class="cp-card-title">${escapeHtml(cp.title)}</h3>
+                  ${
+                    cp.totalCount
+                      ? `<div class="bar-track cp-bar"><div class="bar-fill ${cpPct === 100 ? 'green' : ''}" style="width:${cpPct}%"></div></div>`
+                      : ''
+                  }
+                  ${
+                    cp.objectives.length
+                      ? `<div class="cp-obj-list">${cp.objectives
+                          .map(
+                            (o) => `<div class="cp-obj-row ${o.done ? 'is-done' : ''}">
+                              <button type="button" class="check ${o.done ? 'on' : ''}" data-cpo-toggle="${escapeHtml(cp.id)}::${escapeHtml(o.id)}"
+                                aria-pressed="${o.done}" aria-label="Mark ${escapeHtml(o.title)} ${o.done ? 'not done' : 'done'}">${icon('check')}</button>
+                              <span class="cp-obj-text">${escapeHtml(o.title)}</span>
+                              <div class="cp-obj-actions">
+                                <button type="button" class="icon-btn" data-cpo-edit="${escapeHtml(cp.id)}::${escapeHtml(o.id)}" title="Edit objective" aria-label="Edit objective">${icon('pencil')}</button>
+                                <button type="button" class="icon-btn danger" data-cpo-del="${escapeHtml(cp.id)}::${escapeHtml(o.id)}" title="Delete objective" aria-label="Delete objective">${icon('trash')}</button>
+                              </div>
+                            </div>`
+                          )
+                          .join('')}</div>`
+                      : `<p class="cp-obj-empty">No objectives yet for this checkpoint.</p>`
+                  }
+                  <form class="obj-quick-add cp-quick-add" data-cpo-form="${escapeHtml(cp.id)}">
+                    <span class="obj-quick-icon" aria-hidden="true">${icon('plus')}</span>
+                    <input class="obj-quick-input" name="title" placeholder="Add an objective for ${escapeHtml(cp.title)}…" maxlength="120" autocomplete="off" />
+                    <button type="submit" class="obj-quick-submit">Add</button>
+                  </form>
+                </article>`;
+              })
+              .join('')}</div>`
+          : `<div class="cp-empty">
+              <p>Break your journey into checkpoints — each one appears on your timeline bar above with its own objectives.</p>
+              <button type="button" class="btn btn-secondary btn-sm mt-3" data-add-checkpoint>${icon('plus')} Create first checkpoint</button>
+            </div>`
+      }
+    </section>
+
+    <section class="card objectives-card mt-4" id="final-objectives-section" aria-label="Final deadline objectives">
+      <div class="card-head">
+        <div class="card-title objectives">${icon('trophy')} ${
+          horizon.hasDeadline ? `Final goals · ${escapeHtml(fmtShortWithYear(horizon.deadlineKey))}` : 'Final deadline objectives'
+        }</div>
         <button type="button" class="btn btn-secondary btn-sm" id="add-objective-btn">${icon('plus')} Add objective</button>
       </div>
       <div class="obj-summary">
@@ -461,15 +794,19 @@ export function render(root) {
           <span>${
             objTotal
               ? `${objDone} of ${objTotal} ${objTotal === 1 ? 'objective' : 'objectives'} reached`
-              : `Day ${ch.totalDays}: ${escapeHtml(fmtDate(ch.endKey, 'medium'))} · Results tested ${escapeHtml(fmtDate(ch.testKey, 'medium'))}`
+              : horizon.hasDeadline
+              ? `Target date: ${escapeHtml(fmtDate(horizon.deadlineKey, 'full'))}`
+              : 'Write the main goals you want to reach by your final deadline.'
           }</span>
-          <span class="obj-days-pill">${escapeHtml(ch.chipLabel)}</span>
+          <span class="obj-days-pill">${escapeHtml(horizon.chipLabel)}</span>
         </div>
         ${objTotal ? `<div class="bar-track obj-bar"><div class="bar-fill ${objPct === 100 ? 'green' : ''}" style="width:${objPct}%"></div></div>` : ''}
       </div>
       <form class="obj-quick-add" id="obj-quick-form">
         <span class="obj-quick-icon" aria-hidden="true">${icon('plus')}</span>
-        <input class="obj-quick-input" id="obj-quick-input" name="title" placeholder="Write an objective to reach by ${escapeHtml(fmtDate(ch.endKey, 'short'))}…" maxlength="120" autocomplete="off" />
+        <input class="obj-quick-input" id="obj-quick-input" name="title" placeholder="${
+          horizon.hasDeadline ? `Write an objective for ${escapeHtml(fmtShortWithYear(horizon.deadlineKey))}…` : 'Write a final objective…'
+        }" maxlength="120" autocomplete="off" />
         <button type="submit" class="obj-quick-submit">Add</button>
       </form>
       ${
@@ -493,7 +830,11 @@ export function render(root) {
                   <button type="button" class="icon-btn danger" data-obj-del="${escapeHtml(obj.id)}" title="Delete objective" aria-label="Delete ${escapeHtml(obj.title)}">${icon('trash')}</button>
                 </div>
               </div>`).join('')}</div>`
-          : `<div class="obj-empty">Write down the results you want to test on ${escapeHtml(fmtDate(ch.testKey, 'full'))}.</div>`
+          : `<div class="obj-empty">${
+              horizon.hasDeadline
+                ? `Write down the results you want to achieve by ${escapeHtml(fmtDate(horizon.deadlineKey, 'full'))}.`
+                : 'Set your deadline above and list the goals you are working toward.'
+            }</div>`
       }
     </section>
 
@@ -562,13 +903,123 @@ export function render(root) {
     });
   });
 
-  /* jump to objectives */
+  /* deadline & checkpoints */
+  const smoothBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+
   $('[data-jump-objectives]', root)?.addEventListener('click', (event) => {
     event.preventDefault();
-    $('#objectives-section', root)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+    if (!horizon.hasDeadline && !horizon.checkpoints.length) {
+      openDeadlineModal();
+      return;
+    }
+    $('#objectives-section', root)?.scrollIntoView({ behavior: smoothBehavior, block: 'start' });
   });
 
-  /* 88-day objectives */
+  $$('[data-jump-cp]', root).forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      const target = root.querySelector(`#cp-${CSS.escape(el.dataset.jumpCp)}`);
+      if (!target) return;
+      target.scrollIntoView({ behavior: smoothBehavior, block: 'center' });
+      target.classList.remove('cp-flash');
+      void target.offsetWidth;
+      target.classList.add('cp-flash');
+    });
+  });
+
+  $$('[data-set-deadline]', root).forEach((btn) => {
+    btn.addEventListener('click', () => openDeadlineModal());
+  });
+
+  $$('[data-add-checkpoint]', root).forEach((btn) => {
+    btn.addEventListener('click', () => openCheckpointModal());
+  });
+
+  $$('[data-cp-edit]', root).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cp = normalizeCheckpoints(getState()).find((x) => x.id === btn.dataset.cpEdit);
+      if (cp) openCheckpointModal(cp);
+    });
+  });
+
+  $$('[data-cp-del]', root).forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const cp = normalizeCheckpoints(getState()).find((x) => x.id === btn.dataset.cpDel);
+      if (!cp) return;
+      const ok = await confirmDialog({
+        title: 'Delete this checkpoint?',
+        message: `“${cp.title}” (${fmtShortWithYear(cp.date)}) and its objectives will be removed.`,
+        confirmText: 'Delete checkpoint',
+      });
+      if (!ok) return;
+      update((s) => {
+        s.checkpoints = normalizeCheckpoints(s).filter((x) => x.id !== cp.id);
+      });
+      toast('Checkpoint deleted');
+    });
+  });
+
+  $$('[data-cpo-form]', root).forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const cpId = form.dataset.cpoForm;
+      const input = form.querySelector('input[name="title"]');
+      const title = (input?.value || '').trim();
+      if (!title) {
+        input?.focus();
+        return;
+      }
+      update((s) => {
+        const cp = normalizeCheckpoints(s).find((x) => x.id === cpId);
+        if (!cp) return;
+        if (!Array.isArray(cp.objectives)) cp.objectives = [];
+        cp.objectives.push({ id: uid('cpo'), title, done: false });
+      });
+      toast('Checkpoint objective added');
+      root.querySelector(`[data-cpo-form="${CSS.escape(cpId)}"] input[name="title"]`)?.focus({ preventScroll: true });
+    });
+  });
+
+  $$('[data-cpo-toggle]', root).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [cpId, objId] = btn.dataset.cpoToggle.split('::');
+      let becameDone = false;
+      update((s) => {
+        const cp = normalizeCheckpoints(s).find((x) => x.id === cpId);
+        const obj = cp?.objectives?.find((o) => o.id === objId);
+        if (!obj) return;
+        obj.done = !obj.done;
+        becameDone = obj.done;
+      });
+      if (becameDone) {
+        root.querySelector(`[data-cpo-toggle="${CSS.escape(btn.dataset.cpoToggle)}"]`)?.classList.add('check-celebrate');
+      }
+    });
+  });
+
+  $$('[data-cpo-edit]', root).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [cpId, objId] = btn.dataset.cpoEdit.split('::');
+      const cp = normalizeCheckpoints(getState()).find((x) => x.id === cpId);
+      const obj = cp?.objectives?.find((o) => o.id === objId);
+      if (cp && obj) openCheckpointObjectiveModal(cpId, obj);
+    });
+  });
+
+  $$('[data-cpo-del]', root).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [cpId, objId] = btn.dataset.cpoDel.split('::');
+      update((s) => {
+        const cp = normalizeCheckpoints(s).find((x) => x.id === cpId);
+        if (cp && Array.isArray(cp.objectives)) {
+          cp.objectives = cp.objectives.filter((o) => o.id !== objId);
+        }
+      });
+      toast('Objective removed');
+    });
+  });
+
+  /* final objectives */
   $('#add-objective-btn', root)?.addEventListener('click', () => openObjectiveModal());
 
   $('#obj-quick-form', root)?.addEventListener('submit', (event) => {
@@ -626,7 +1077,7 @@ export function render(root) {
       if (!item) return;
       const ok = await confirmDialog({
         title: 'Delete this objective?',
-        message: `“${item.title}” will be removed from your ${ch.totalDays}-day objectives.`,
+        message: `“${item.title}” will be removed from your final objectives.`,
         confirmText: 'Delete objective',
       });
       if (!ok) return;

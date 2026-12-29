@@ -1,20 +1,31 @@
 /**
- * Program weeks: the training program starts on a fixed date (default
- * 2026-12-28, Monday) and every week is a 7-day block from that day.
+ * Program weeks & flexible goal horizon:
+ * - Program starts on programStartKey() (default 2026-12-29, Tuesday).
+ * - Every week is a 7-day block anchored to that start day.
+ * - Users set their own final deadline date and intermediate checkpoints
+ *   (each with its own objectives), plotted proportionally along the horizon bar.
  */
-import { getState } from './store.js?v=20261229113906';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261229113906';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261229113906';
+import { getState } from './store.js?v=20261229115551';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261229115551';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261229115551';
 export { DEFAULT_PROGRAM_START };
+
+const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function programStartKey() {
   const state = getState();
   const value = state && state.settings ? state.settings.programStart : '';
-  return /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : DEFAULT_PROGRAM_START;
+  return ISO_RE.test(value || '') ? value : DEFAULT_PROGRAM_START;
 }
 
 export function programStartDate() {
   return parseISO(programStartKey());
+}
+
+export function programDeadlineKey() {
+  const state = getState();
+  const value = state && state.settings ? state.settings.programDeadline : '';
+  return ISO_RE.test(value || '') ? value : '';
 }
 
 export function daysBetweenKeys(from, to) {
@@ -86,96 +97,122 @@ export function clampWeekKey(key) {
   return weekIndexForKey(key) < 0 ? programStartKey() : key;
 }
 
-export const CHALLENGE_DAYS = 79;
-
 export function isFirstWeek(key) {
   return weekIndexForKey(key) <= 0;
 }
 
+export function checkpointsOf(state = getState()) {
+  if (!state || !Array.isArray(state.checkpoints)) return [];
+  return state.checkpoints
+    .filter((cp) => cp && ISO_RE.test(cp.date || '') && String(cp.title || '').trim())
+    .map((cp) => ({
+      ...cp,
+      objectives: Array.isArray(cp.objectives) ? cp.objectives : [],
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /**
- * 79-day chapter calendar anchored to programStartKey().
- * When Day 1 is 2026-12-28: Day 79 is 2027-03-16 (1 day left), and End Day (Day 0) is 2027-03-17.
+ * Dynamic goal horizon driven by the user's deadline & checkpoints.
+ * Computes days left to final deadline, days to next checkpoint, and
+ * proportional marker positions along the long timeline frame.
  */
-export function challengeInfo(date = new Date()) {
-  const start = programStartDate();
-  const startKey = isoDate(start);
-  const endDate = addDays(start, CHALLENGE_DAYS - 1);
-  const endKey = isoDate(endDate);
-  const testDate = addDays(start, CHALLENGE_DAYS);
-  const testKey = isoDate(testDate);
+export function horizonInfo(date = new Date()) {
+  const state = getState();
+  const startKey = programStartKey();
+  const todayKey = isoDate(date);
+  const deadlineKey = programDeadlineKey();
+  const hasDeadline = Boolean(deadlineKey);
   const rawDay = programDayNumber(date);
+  const sortedCheckpoints = checkpointsOf(state);
 
-  if (rawDay < 1) {
-    const startsIn = 1 - rawDay;
-    const testLabel = testDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    return {
-      totalDays: CHALLENGE_DAYS,
-      startKey,
-      endKey,
-      testKey,
-      rawDay,
-      day: 0,
-      daysLeft: CHALLENGE_DAYS,
-      pct: 0,
-      status: 'upcoming',
-      chipLabel: `${CHALLENGE_DAYS} days · starts ${startsIn === 1 ? 'tomorrow' : `in ${startsIn}d`}`,
-      headline: `${CHALLENGE_DAYS} days ahead`,
-      subline: `Day 1 ${startsIn === 1 ? 'tomorrow' : `in ${startsIn} days`} · End ${testLabel}`,
-    };
+  const daysLeft = hasDeadline ? Math.max(0, daysBetweenKeys(todayKey, deadlineKey)) : null;
+  const isPastDeadline = hasDeadline && daysBetweenKeys(todayKey, deadlineKey) < 0;
+  const isDeadlineToday = hasDeadline && daysBetweenKeys(todayKey, deadlineKey) === 0;
+
+  // Timeline span ends at the later of deadlineKey or the furthest checkpoint.
+  const furthestCpDate = sortedCheckpoints.length ? sortedCheckpoints[sortedCheckpoints.length - 1].date : '';
+  let spanEndKey = deadlineKey || furthestCpDate;
+  if (deadlineKey && furthestCpDate && furthestCpDate > deadlineKey) {
+    spanEndKey = furthestCpDate;
+  }
+  const hasSpan = Boolean(spanEndKey && spanEndKey > startKey);
+  const spanDays = hasSpan ? Math.max(1, daysBetweenKeys(startKey, spanEndKey)) : 0;
+  const totalDays = hasDeadline ? Math.max(0, daysBetweenKeys(startKey, deadlineKey)) : null;
+
+  let pct = 0;
+  if (hasSpan) {
+    const elapsed = Math.max(0, daysBetweenKeys(startKey, todayKey));
+    pct = Math.max(0, Math.min(100, (elapsed / spanDays) * 100));
   }
 
-  if (rawDay <= CHALLENGE_DAYS) {
-    const daysLeft = CHALLENGE_DAYS + 1 - rawDay;
-    const pct = Math.max(1, Math.min(100, Math.round((rawDay / CHALLENGE_DAYS) * 100)));
-    const isFinal = rawDay === CHALLENGE_DAYS;
+  let nextFound = false;
+  const checkpoints = sortedCheckpoints.map((cp) => {
+    const daysUntil = daysBetweenKeys(todayKey, cp.date);
+    let status = 'upcoming';
+    if (daysUntil < 0) {
+      status = 'passed';
+    } else if (!nextFound) {
+      nextFound = true;
+      status = daysUntil === 0 ? 'today' : 'next';
+    }
+    const rawPos = hasSpan ? (daysBetweenKeys(startKey, cp.date) / spanDays) * 100 : 50;
+    const posPct = Math.max(4, Math.min(96, rawPos));
+    const objs = cp.objectives;
+    const doneCount = objs.filter((o) => o.done).length;
     return {
-      totalDays: CHALLENGE_DAYS,
-      startKey,
-      endKey,
-      testKey,
-      rawDay,
-      day: rawDay,
-      daysLeft,
-      pct,
-      status: isFinal ? 'final' : 'active',
-      chipLabel: `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
-      headline: `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
-      subline: isFinal
-        ? `Day ${CHALLENGE_DAYS} of ${CHALLENGE_DAYS} · End tomorrow`
-        : `Day ${rawDay} of ${CHALLENGE_DAYS}`,
+      ...cp,
+      daysUntil,
+      status,
+      posPct,
+      doneCount,
+      totalCount: objs.length,
     };
+  });
+
+  // Gentle spread so two checkpoints very close in date never stack on the exact same pixel.
+  for (let i = 1; i < checkpoints.length; i++) {
+    if (checkpoints[i].posPct - checkpoints[i - 1].posPct < 4.5) {
+      checkpoints[i].posPct = Math.min(96, checkpoints[i - 1].posPct + 4.5);
+    }
   }
 
-  if (rawDay === CHALLENGE_DAYS + 1) {
-    const testLabel = testDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    return {
-      totalDays: CHALLENGE_DAYS,
-      startKey,
-      endKey,
-      testKey,
-      rawDay,
-      day: CHALLENGE_DAYS,
-      daysLeft: 0,
-      pct: 100,
-      status: 'test',
-      chipLabel: 'Day 0 · End',
-      headline: 'Day 0',
-      subline: `End · ${testLabel}`,
-    };
+  const nextCheckpoint = checkpoints.find((cp) => cp.daysUntil >= 0) || null;
+
+  let deadlinePosPct = 100;
+  if (hasDeadline && hasSpan && deadlineKey < spanEndKey) {
+    deadlinePosPct = Math.max(6, Math.min(96, (daysBetweenKeys(startKey, deadlineKey) / spanDays) * 100));
+  }
+
+  let chipLabel = 'Set deadline';
+  if (hasDeadline) {
+    if (isPastDeadline) chipLabel = 'Deadline reached';
+    else if (isDeadlineToday) chipLabel = 'Final day · Today';
+    else chipLabel = `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
+  } else if (nextCheckpoint) {
+    chipLabel = nextCheckpoint.daysUntil === 0
+      ? `Checkpoint today`
+      : `${nextCheckpoint.daysUntil}d to checkpoint`;
   }
 
   return {
-    totalDays: CHALLENGE_DAYS,
     startKey,
-    endKey,
-    testKey,
+    todayKey,
+    deadlineKey,
+    hasDeadline,
+    isPastDeadline,
+    isDeadlineToday,
     rawDay,
-    day: CHALLENGE_DAYS,
-    daysLeft: 0,
-    pct: 100,
-    status: 'complete',
-    chipLabel: `${CHALLENGE_DAYS} days complete`,
-    headline: 'Complete',
-    subline: `${CHALLENGE_DAYS} days finished`,
+    day: Math.max(1, rawDay),
+    totalDays,
+    daysLeft,
+    spanEndKey,
+    hasSpan,
+    spanDays,
+    pct,
+    deadlinePosPct,
+    checkpoints,
+    nextCheckpoint,
+    chipLabel,
   };
 }

@@ -36,6 +36,7 @@ const PATHS = {
   pencil: '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 5h11.5l-2.4 4 2.4 4H5"/>',
   scale:
     '<rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M8 15.5a4 4 0 0 1 8 0"/><path d="M12 15.5l2.2-3.4"/>',
   trophy:
@@ -125,7 +126,7 @@ export function sleepTimesForDate(logs, date) {
 
 export function startOfWeek(date = new Date()) {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
-  const offset = (d.getDay() + 6) % 7; // Monday = 0
+  const offset = (d.getDay() + 5) % 7; // Tuesday = 0 (aligned with program start)
   return addDays(d, -offset);
 }
 
@@ -453,8 +454,8 @@ export function progressRing({
   const green = complete || tone === 'green';
   const cls = green ? 'green complete' : '';
   const gid = `ring-${Math.random().toString(36).slice(2, 9)}`;
-  const from = green ? '#4AB682' : '#409B84';
-  const to = green ? '#247A52' : '#1E6153';
+  const from = green ? '#52B788' : '#E6C370';
+  const to = green ? '#2D7D54' : '#9C711B';
   return `
     <div class="ring ${cls}" style="--size:${size}px">
       <svg viewBox="0 0 84 84" aria-hidden="true">

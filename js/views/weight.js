@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229113906';
+import { getState, update } from '../store.js?v=20261229115551';
 import {
   $,
   $$,
@@ -6,14 +6,18 @@ import {
   escapeHtml,
   toast,
   confirmDialog,
+  formModal,
   emptyState,
   todayISO,
   fmtDate,
   parseISO,
   relativeDay,
   uid,
-} from '../ui.js?v=20261229113906';
-import { weightChart } from '../charts.js?v=20261229113906';
+} from '../ui.js?v=20261229115551';
+import { daysBetweenKeys } from '../program.js?v=20261229115551';
+import { weightChart } from '../charts.js?v=20261229115551';
+
+const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function formatWeight(value) {
   const number = Number(value);
@@ -30,12 +34,26 @@ export function weightLogsOf(state) {
       weight: Number(entry && entry.weight),
       note: (entry && entry.note) || '',
     }))
-    .filter((log) => /^\d{4}-\d{2}-\d{2}$/.test(log.date) && Number.isFinite(log.weight) && log.weight > 0)
+    .filter((log) => ISO_RE.test(log.date) && Number.isFinite(log.weight) && log.weight > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function weightCheckpointsOf(state) {
+  if (!state || !Array.isArray(state.weightCheckpoints)) return [];
+  return state.weightCheckpoints
+    .map((cp) => ({
+      id: cp.id || uid('wcp'),
+      date: String(cp.date || ''),
+      weight: Number(cp.weight),
+      label: String(cp.label || '').trim(),
+    }))
+    .filter((cp) => ISO_RE.test(cp.date) && Number.isFinite(cp.weight) && cp.weight > 0)
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function weightSummary(state) {
   const logs = weightLogsOf(state);
+  const checkpoints = weightCheckpointsOf(state);
   const start = logs[0] || null;
   const current = logs.length ? logs[logs.length - 1] : null;
   const goal = Number(state.settings && state.settings.weightGoal) > 0
@@ -66,6 +84,7 @@ export function weightSummary(state) {
 
   return {
     logs,
+    checkpoints,
     start,
     current,
     goal,
@@ -111,7 +130,7 @@ export function weightSparkline(logs, goal = 0) {
       goalY != null
         ? `<line x1="${pad}" y1="${goalY.toFixed(1)}" x2="${w - pad}" y2="${goalY.toFixed(
             1
-          )}" stroke="#d7b574" stroke-width="1" stroke-dasharray="4 4" opacity=".7"></line>`
+          )}" stroke="#e6c370" stroke-width="1" stroke-dasharray="4 4" opacity=".75"></line>`
         : ''
     }
     <path d="${area}" fill="url(#${gid})"></path>
@@ -141,29 +160,83 @@ function weightDial(current, goal, pct) {
   </div>`;
 }
 
+function fmtShortDate(iso) {
+  if (!ISO_RE.test(iso || '')) return '';
+  const d = parseISO(iso);
+  const nowYear = new Date().getFullYear();
+  return d.getFullYear() === nowYear
+    ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function openEditWeightCheckpoint(cp) {
+  formModal({
+    title: 'Edit weight checkpoint',
+    body: `
+      <div class="form-grid">
+        <div class="field">
+          <label for="edit-wcp-date">Date</label>
+          <input class="input" id="edit-wcp-date" name="date" type="date" value="${escapeHtml(cp.date)}" required />
+        </div>
+        <div class="field">
+          <label for="edit-wcp-weight">Target weight (kg)</label>
+          <input class="input" id="edit-wcp-weight" name="weight" type="number" min="20" max="500" step="0.01" inputmode="decimal" value="${escapeHtml(cp.weight)}" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="edit-wcp-label">Label (optional)</label>
+        <input class="input" id="edit-wcp-label" name="label" placeholder="e.g. Month 1, Cut checkpoint" maxlength="60" value="${escapeHtml(cp.label || '')}" />
+      </div>`,
+    submitText: 'Save checkpoint',
+    onSubmit: (data) => {
+      const date = (data.date || '').trim();
+      const weight = Number(data.weight);
+      if (!ISO_RE.test(date)) {
+        toast('Choose a valid date', 'error');
+        return false;
+      }
+      if (!Number.isFinite(weight) || weight < 20 || weight > 500) {
+        toast('Enter a weight between 20 and 500 kg', 'error');
+        return false;
+      }
+      update((s) => {
+        if (!Array.isArray(s.weightCheckpoints)) s.weightCheckpoints = [];
+        const target = s.weightCheckpoints.find((x) => x.id === cp.id);
+        if (!target) return;
+        target.date = date;
+        target.weight = Number(weight.toFixed(2));
+        target.label = (data.label || '').trim();
+        s.weightCheckpoints.sort((a, b) => a.date.localeCompare(b.date));
+      });
+      toast('Weight checkpoint updated');
+    },
+  });
+}
+
 export function render(root) {
   document.title = 'Body weight · Greatest';
   const state = getState();
   const summary = weightSummary(state);
-  const { logs, start, current, goal, goalDate, delta, pct, toGo, reached } = summary;
+  const { logs, checkpoints, start, current, goal, goalDate, delta, pct, toGo, reached, direction } = summary;
   const today = todayISO();
   const todayLog = state.weightLogs ? state.weightLogs[today] : null;
   const lastWeight = current ? current.weight : '';
   const initialWeight = todayLog && todayLog.weight ? todayLog.weight : '';
   const initialNote = (todayLog && todayLog.note) || '';
-  const goalDateValid = /^\d{4}-\d{2}-\d{2}$/.test(goalDate);
+  const goalDateValid = ISO_RE.test(goalDate);
+  const hasChartData = logs.length > 0 || checkpoints.length > 0 || (goal > 0 && goalDateValid);
   const history = logs.slice().reverse();
   const previous = new Map();
   logs.forEach((log, index) => {
     previous.set(log.date, index === 0 ? null : log.weight - logs[index - 1].weight);
   });
   const sub = !current
-    ? 'Record your first weigh-in to start tracking change over time.'
+    ? 'Record your first weigh-in, set your final goal date, and map intermediate checkpoints on the graph.'
     : reached
     ? 'You’ve reached your target weight.'
     : goal
     ? `You’re ${formatWeight(toGo)} kg from your ${formatWeight(goal)} kg target.`
-    : 'See how your weight changes over time, with or without a target.';
+    : 'See how your weight changes over time, with checkpoints and a target date.';
 
   root.innerHTML = `
     <div class="weight-page">
@@ -178,6 +251,7 @@ export function render(root) {
         <div class="poster-actions">
           <button class="btn poster-btn" id="weight-jump">${icon('plus')} Log weight</button>
           <button class="btn poster-btn-ghost" id="goal-jump">${icon('target')} ${goal ? 'Edit goal' : 'Set a goal'}</button>
+          <button class="btn poster-btn-ghost" id="wcp-jump">${icon('flag')} Checkpoints</button>
         </div>
       </div>
       <div class="poster-art weight-art">
@@ -186,28 +260,36 @@ export function render(root) {
       <div class="poster-stats">
         <div class="poster-stat"><b>${start ? `${formatWeight(start.weight)}<em> kg</em>` : '—'}</b><span>Starting weight</span></div>
         <div class="poster-stat"><b>${delta != null ? `${delta > 0 ? '+' : ''}${formatWeight(delta)}<em> kg</em>` : '—'}</b><span>Since start</span></div>
-        <div class="poster-stat"><b>${goal ? `${formatWeight(goal)}<em> kg</em>` : '—'}</b><span>Goal weight</span></div>
+        <div class="poster-stat"><b>${goal ? `${formatWeight(goal)}<em> kg</em>` : '—'}</b><span>${goalDateValid ? `Goal · ${escapeHtml(fmtShortDate(goalDate))}` : 'Goal weight'}</span></div>
         <div class="poster-stat"><b class="${reached ? 'tone-green' : ''}">${
-    goal && current ? `${formatWeight(toGo)}<em> kg</em>` : '—'
-  }</b><span>To goal</span></div>
+    goal && current ? `${formatWeight(toGo)}<em> kg</em>` : checkpoints.length ? `${checkpoints.length}` : '—'
+  }</b><span>${goal && current ? 'To goal' : checkpoints.length ? 'Checkpoints' : 'To goal'}</span></div>
       </div>
     </section>
 
-    <section class="card weight-panel weight-curve ${logs.length ? '' : 'chart-card is-empty'}" aria-labelledby="weight-curve-title">
+    <section class="card weight-panel weight-curve ${hasChartData ? '' : 'chart-card is-empty'}" aria-labelledby="weight-curve-title">
       <div class="weight-panel-head">
         <div>
           <span class="weight-kicker">01 / Trend</span>
           <h2 id="weight-curve-title">Weight over time</h2>
         </div>
-        ${logs.length ? `<div class="weight-legend"><span><i></i>Weigh-ins</span>${goal ? '<span><i class="goal"></i>Target</span>' : ''}</div>` : ''}
+        ${
+          hasChartData
+            ? `<div class="weight-legend">
+                <span><i></i>Weigh-ins</span>
+                ${checkpoints.length ? '<span><i class="cp"></i>Checkpoints</span>' : ''}
+                ${goal ? '<span><i class="goal"></i>Final goal</span>' : ''}
+              </div>`
+            : ''
+        }
       </div>
       ${
-        logs.length
-          ? `<div class="chart-wrap"><canvas id="weight-chart" role="img" aria-label="Weight in kilograms over time. Individual readings are listed in Weigh-in history."></canvas></div>`
+        hasChartData
+          ? `<div class="chart-wrap"><canvas id="weight-chart" role="img" aria-label="Weight in kilograms over time with checkpoints and final goal."></canvas></div>`
           : emptyState({
               iconName: 'scale',
-              title: 'Your curve starts with one weigh-in',
-              text: 'Log your weight and set an objective — the line and the target will grow from there.',
+              title: 'Your curve starts with one weigh-in or checkpoint',
+              text: 'Log your weight, set a goal date, and add intermediate checkpoints — every milestone appears right on the graph.',
             })
       }
     </section>
@@ -246,7 +328,7 @@ export function render(root) {
 
       <section class="card weight-panel weight-objective" id="weight-goal-card" aria-labelledby="weight-goal-title">
         <div class="weight-panel-head">
-          <div><span class="weight-kicker">03 / Goal</span><h2 id="weight-goal-title">Weight goal</h2></div>
+          <div><span class="weight-kicker">03 / Goal</span><h2 id="weight-goal-title">Final weight goal</h2></div>
           <span class="weight-panel-icon" aria-hidden="true">${icon('target')}</span>
         </div>
         <form id="goal-form">
@@ -256,7 +338,7 @@ export function render(root) {
               <input class="input" id="weight-goal" name="goal" type="number" min="20" max="500" step="0.01" inputmode="decimal" placeholder="e.g. 75" value="${goal ? escapeHtml(goal) : ''}" />
             </div>
             <div class="field">
-              <label for="weight-goal-date">Target date (optional)</label>
+              <label for="weight-goal-date">Target date</label>
               <input class="input" id="weight-goal-date" name="goalDate" type="date" value="${goalDateValid ? escapeHtml(goalDate) : ''}" />
             </div>
           </div>
@@ -280,16 +362,90 @@ export function render(root) {
           }
           ${
             goalDateValid
-              ? ` Target date: ${parseISO(goalDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.`
+              ? ` Target date: ${fmtShortDate(goalDate)} (${(() => {
+                  const d = daysBetweenKeys(today, goalDate);
+                  return d > 0 ? `in ${d} days` : d === 0 ? 'today' : 'passed';
+                })()}).`
               : ''
           }
-        </p>` : '<p class="weight-form-hint mt-3">A target adds a gold reference line to your chart.</p>'}
+        </p>` : '<p class="weight-form-hint mt-3">Set a target weight and date to plot your destination on the graph.</p>'}
       </section>
     </div>
 
+    <section class="card weight-panel weight-checkpoints-panel" id="weight-checkpoints-card" aria-labelledby="weight-cp-title">
+      <div class="weight-panel-head">
+        <div>
+          <span class="weight-kicker">04 / Milestones</span>
+          <h2 id="weight-cp-title">Weight checkpoints</h2>
+        </div>
+        <span class="weight-form-hint">${checkpoints.length} checkpoint${checkpoints.length === 1 ? '' : 's'} on graph</span>
+      </div>
+      <form id="wcp-form" class="wcp-form">
+        <div class="wcp-form-grid">
+          <div class="field">
+            <label for="wcp-date">Date</label>
+            <input class="input" id="wcp-date" name="date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="wcp-weight">Target weight (kg)</label>
+            <input class="input" id="wcp-weight" name="weight" type="number" min="20" max="500" step="0.01" inputmode="decimal" placeholder="e.g. 78.5" required />
+          </div>
+          <div class="field">
+            <label for="wcp-label">Label (optional)</label>
+            <input class="input" id="wcp-label" name="label" placeholder="e.g. Phase 1" maxlength="60" />
+          </div>
+          <div class="wcp-submit-wrap">
+            <button class="btn btn-primary" type="submit">${icon('plus')} Add checkpoint</button>
+          </div>
+        </div>
+      </form>
+      ${
+        checkpoints.length
+          ? `<div class="list mt-4">${checkpoints
+              .map((cp) => {
+                const daysUntil = daysBetweenKeys(today, cp.date);
+                const whenText =
+                  daysUntil === 0
+                    ? 'Today'
+                    : daysUntil > 0
+                    ? `In ${daysUntil} ${daysUntil === 1 ? 'day' : 'days'}`
+                    : `${Math.abs(daysUntil)}d ago`;
+                let cpReached = false;
+                let diffText = '';
+                if (current) {
+                  const diff = Number((cp.weight - current.weight).toFixed(2));
+                  if (direction === 'gain') cpReached = current.weight >= cp.weight;
+                  else if (direction === 'loss') cpReached = current.weight <= cp.weight;
+                  else if (start) cpReached = cp.weight >= start.weight ? current.weight >= cp.weight : current.weight <= cp.weight;
+                  diffText = cpReached
+                    ? 'Reached'
+                    : `${diff > 0 ? '+' : '−'}${formatWeight(Math.abs(diff))} kg from current`;
+                }
+                return `<div class="list-item wcp-item ${cpReached ? 'is-reached' : ''}">
+                  <div class="list-main">
+                    <div class="row" style="gap:8px;flex-wrap:wrap">
+                      <span class="wcp-diamond" aria-hidden="true"></span>
+                      <div class="list-title">${escapeHtml(cp.label || fmtShortDate(cp.date))}</div>
+                      ${cp.label ? `<span class="badge muted">${escapeHtml(fmtShortDate(cp.date))}</span>` : ''}
+                      <span class="badge ${daysUntil >= 0 ? 'amber' : 'muted'}">${escapeHtml(whenText)}</span>
+                      ${diffText ? `<span class="badge ${cpReached ? 'green' : 'muted'}">${escapeHtml(diffText)}</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="list-side">
+                    <div class="weight-history-value">${formatWeight(cp.weight)}<small> kg</small></div>
+                    <button class="icon-btn" data-edit-wcp="${escapeHtml(cp.id)}" title="Edit checkpoint" aria-label="Edit checkpoint">${icon('pencil')}</button>
+                    <button class="icon-btn danger" data-del-wcp="${escapeHtml(cp.id)}" title="Delete checkpoint" aria-label="Delete checkpoint">${icon('trash')}</button>
+                  </div>
+                </div>`;
+              })
+              .join('')}</div>`
+          : `<p class="weight-form-hint mt-3">Add intermediate target weights and dates — each checkpoint plots as a gold diamond along your weight curve.</p>`
+      }
+    </section>
+
     <section class="card weight-panel weight-history" aria-labelledby="weight-history-title">
       <div class="weight-panel-head">
-        <div><span class="weight-kicker">04 / Journal</span><h2 id="weight-history-title">Weigh-in history</h2></div>
+        <div><span class="weight-kicker">05 / Journal</span><h2 id="weight-history-title">Weigh-in history</h2></div>
         <span class="weight-form-hint">${logs.length} weigh-in${logs.length === 1 ? '' : 's'}</span>
       </div>
       ${
@@ -323,7 +479,7 @@ export function render(root) {
           : emptyState({
               iconName: 'scale',
               title: 'No weigh-ins yet',
-              text: 'Your first weigh-in becomes the baseline. Add an objective above to give the curve a destination.',
+              text: 'Your first weigh-in becomes the baseline. Add checkpoints and a goal above to plot your full trajectory.',
             })
       }
     </section>
@@ -331,11 +487,12 @@ export function render(root) {
   `;
 
   const jumpTo = (card, field) => {
-    $(card).scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    $(field).focus({ preventScroll: true });
+    $(card)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    $(field)?.focus({ preventScroll: true });
   };
   $('#weight-jump').addEventListener('click', () => jumpTo('#weight-form-card', '#weight-value'));
   $('#goal-jump').addEventListener('click', () => jumpTo('#weight-goal-card', '#weight-goal'));
+  $('#wcp-jump').addEventListener('click', () => jumpTo('#weight-checkpoints-card', '#wcp-date'));
 
   const dateInput = $('#weight-date');
   const weightInput = $('#weight-value');
@@ -385,10 +542,10 @@ export function render(root) {
       toast('Enter a goal between 20 and 500 kg', 'error');
       return;
     }
-    const goalDate = $('#weight-goal-date').value;
+    const goalDateValue = $('#weight-goal-date').value;
     update((s) => {
       s.settings.weightGoal = Number(value.toFixed(2));
-      s.settings.weightGoalDate = goalDate || '';
+      s.settings.weightGoalDate = goalDateValue || '';
     });
     toast('Goal saved');
   });
@@ -403,6 +560,56 @@ export function render(root) {
       toast('Goal cleared');
     });
   }
+
+  $('#wcp-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const date = $('#wcp-date').value.trim();
+    const weight = Number($('#wcp-weight').value);
+    const label = $('#wcp-label').value.trim();
+    if (!ISO_RE.test(date)) {
+      toast('Choose a checkpoint date', 'error');
+      return;
+    }
+    if (!Number.isFinite(weight) || weight < 20 || weight > 500) {
+      toast('Enter a weight between 20 and 500 kg', 'error');
+      return;
+    }
+    update((s) => {
+      if (!Array.isArray(s.weightCheckpoints)) s.weightCheckpoints = [];
+      s.weightCheckpoints.push({
+        id: uid('wcp'),
+        date,
+        weight: Number(weight.toFixed(2)),
+        label,
+      });
+      s.weightCheckpoints.sort((a, b) => a.date.localeCompare(b.date));
+    });
+    toast('Weight checkpoint added');
+  });
+
+  $$('[data-edit-wcp]', root).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cp = weightCheckpointsOf(getState()).find((x) => x.id === btn.dataset.editWcp);
+      if (cp) openEditWeightCheckpoint(cp);
+    });
+  });
+
+  $$('[data-del-wcp]', root).forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const cp = weightCheckpointsOf(getState()).find((x) => x.id === btn.dataset.delWcp);
+      if (!cp) return;
+      const ok = await confirmDialog({
+        title: 'Delete this checkpoint?',
+        message: `${cp.label ? `“${cp.label}” (` : ''}${formatWeight(cp.weight)} kg on ${fmtShortDate(cp.date)}${cp.label ? ')' : ''} will be removed from your graph.`,
+        confirmText: 'Delete checkpoint',
+      });
+      if (!ok) return;
+      update((s) => {
+        s.weightCheckpoints = (s.weightCheckpoints || []).filter((x) => x.id !== cp.id);
+      });
+      toast('Checkpoint deleted');
+    });
+  });
 
   $$('[data-edit-weight]', root).forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -433,6 +640,11 @@ export function render(root) {
   });
 
   if ($('#weight-chart')) {
-    weightChart($('#weight-chart'), { points: logs, goal });
+    weightChart($('#weight-chart'), {
+      points: logs,
+      goal,
+      goalDate: goalDateValid ? goalDate : '',
+      checkpoints,
+    });
   }
 }

@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229113906';
+import { getState, update } from '../store.js?v=20261229115551';
 import {
   $,
   $$,
@@ -22,14 +22,14 @@ import {
   fmtDate,
   mean,
   fmtDuration,
-} from '../ui.js?v=20261229113906';
-import { destroyCharts, sleepChart } from '../charts.js?v=20261229113906';
-import { sleepStreak } from '../sleep-streak.js?v=20261229113906';
+} from '../ui.js?v=20261229115551';
+import { destroyCharts, sleepChart } from '../charts.js?v=20261229115551';
+import { sleepStreak } from '../sleep-streak.js?v=20261229115551';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekIndexForKey,
-} from '../program.js?v=20261229113906';
+} from '../program.js?v=20261229115551';
 
 const streakStatus = {
   hit: ['flame', 'Wake-up target met'],
@@ -74,13 +74,13 @@ export function render(root, requestedWeek) {
   const moonSvg = `<svg class="moon-art" viewBox="0 0 200 200" aria-hidden="true">
     <defs>
       <radialGradient id="${moonId}g">
-         <stop stop-color="#9bafc9" stop-opacity=".26"/>
-         <stop offset="1" stop-color="#7e9dbe" stop-opacity="0"/>
+         <stop stop-color="#e5c16b" stop-opacity=".26"/>
+         <stop offset="1" stop-color="#b8892c" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="${moonId}m" x1="50" y1="55" x2="145" y2="155" gradientUnits="userSpaceOnUse">
-         <stop stop-color="#d5e8ed"/>
-         <stop offset=".53" stop-color="#7996ad"/>
-         <stop offset="1" stop-color="#d5ba87"/>
+         <stop stop-color="#fbf0d0"/>
+         <stop offset=".53" stop-color="#dfb764"/>
+         <stop offset="1" stop-color="#a87a24"/>
       </linearGradient>
       <mask id="${moonId}k">
         <rect width="200" height="200" fill="#fff"/>
@@ -88,13 +88,13 @@ export function render(root, requestedWeek) {
       </mask>
     </defs>
      <circle cx="100" cy="100" r="94" fill="url(#${moonId}g)"/>
-     <ellipse cx="100" cy="100" rx="83" ry="59" transform="rotate(-34 100 100)" fill="none" stroke="#cadfe4" stroke-opacity=".27"/>
-     <ellipse cx="100" cy="100" rx="92" ry="65" transform="rotate(-34 100 100)" fill="none" stroke="#cadfe4" stroke-opacity=".2" stroke-dasharray="1 4"/>
+     <ellipse cx="100" cy="100" rx="83" ry="59" transform="rotate(-34 100 100)" fill="none" stroke="#f0d58e" stroke-opacity=".28"/>
+     <ellipse cx="100" cy="100" rx="92" ry="65" transform="rotate(-34 100 100)" fill="none" stroke="#f0d58e" stroke-opacity=".2" stroke-dasharray="1 4"/>
     <circle cx="94" cy="104" r="48" fill="url(#${moonId}m)" mask="url(#${moonId}k)" opacity=".92"/>
-    <circle cx="154" cy="54" r="2.4" fill="#fff" opacity=".7"/>
-    <circle cx="168" cy="86" r="1.5" fill="#64D2FF" opacity=".6"/>
-    <circle cx="44" cy="48" r="1.4" fill="#fff" opacity=".45"/>
-    <path d="M34 168c30-14 58-14 86 0s54 14 70 0" fill="none" stroke="#64D2FF" stroke-opacity=".28" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="154" cy="54" r="2.4" fill="#fff5da" opacity=".78"/>
+    <circle cx="168" cy="86" r="1.5" fill="#e6c370" opacity=".68"/>
+    <circle cx="44" cy="48" r="1.4" fill="#fff5da" opacity=".48"/>
+    <path d="M34 168c30-14 58-14 86 0s54 14 70 0" fill="none" stroke="#e6c370" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
   </svg>`;
 
   const sortedLogs = Object.keys(state.sleepLogs)

@@ -6,23 +6,23 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F4F3EF",
-  "theme_color": "#F4F3EF",
+  "background_color": "#F7F4ED",
+  "theme_color": "#F7F4ED",
   "icons": [
     {
-      "src": "./icons/elan-192.png?v=20261229113906",
+      "src": "./icons/elan-192.png?v=20261229115551",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/elan-512.png?v=20261229113906",
+      "src": "./icons/elan-512.png?v=20261229115551",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/elan-maskable-512.png?v=20261229113906",
+      "src": "./icons/elan-maskable-512.png?v=20261229115551",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
