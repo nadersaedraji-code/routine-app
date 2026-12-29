@@ -8,18 +8,19 @@ import {
   timeToMin,
   fmtDate,
   round2,
-} from './ui.js?v=20261229142622';
+} from './ui.js?v=20261229143450';
 
 const FONT =
   '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
 
-const ACCENT = '#C5932C';
-const ACCENT_HI = '#E6C370';
-const BRAND = '#A87B21';
-const GREEN = '#358E64';
+const ACCENT = '#3568A6';
+const ACCENT_HI = '#86B9F5';
+const BRAND = '#A8791B';
+const TRAIN = '#B54D3C';
+const GREEN = '#2E8B62';
 const ORANGE = '#C48D4A';
-const PURPLE = '#8C7456';
-const RED = '#B85442';
+const PURPLE = '#7D5BA6';
+const RED = '#B8423A';
 const MUTED = '#7A6F5E';
 const SURFACE = 'rgba(255,255,255,0.98)';
 const BORDER = 'rgba(38,28,12,0.1)';
@@ -294,12 +295,12 @@ export function exerciseChart(canvas, { exercise, logs }) {
             label: 'Top set (kg)',
             data: top,
             yAxisID: 'y',
-            borderColor: ink('--chart-brand', BRAND),
-            backgroundColor: ink('--chart-brand', BRAND),
-            borderWidth: 2.4,
-            pointRadius: 3,
+            borderColor: ink('--chart-train', TRAIN),
+            backgroundColor: ink('--chart-train', TRAIN),
+            borderWidth: 2.5,
+            pointRadius: 3.2,
             pointHoverRadius: 5.5,
-            pointBackgroundColor: ink('--chart-brand', BRAND),
+            pointBackgroundColor: ink('--chart-train', TRAIN),
             tension: 0.3,
             order: 1,
           },
@@ -374,8 +375,8 @@ export function exerciseChart(canvas, { exercise, logs }) {
         type: 'line',
         label: 'Pace (min/km)',
         data: pace,
-        borderColor: ink('--chart-brand', BRAND),
-        backgroundColor: ink('--chart-brand', BRAND),
+        borderColor: ink('--chart-train', TRAIN),
+        backgroundColor: ink('--chart-train', TRAIN),
         borderWidth: 2.2,
         pointRadius: 3,
         pointHoverRadius: 5,
@@ -446,7 +447,7 @@ export function exerciseChart(canvas, { exercise, logs }) {
           label: 'Duration (min)',
           data: logs.map((l) => Number(l.durationMin) || 0),
           borderColor: ink('--purple', PURPLE),
-          backgroundColor: areaFill(canvas, 'rgba(212,168,68,0.22)'),
+          backgroundColor: areaFill(canvas, 'rgba(138,104,196,0.22)'),
           fill: true,
           borderWidth: 2.6,
           pointRadius: 3.5,
@@ -731,8 +732,8 @@ export function mobilityChart(canvas, { weeks }) {
         {
           label: 'Stretch',
           data: weeks.map((w) => w.stretch),
-          backgroundColor: 'rgba(218,176,84,0.85)',
-          hoverBackgroundColor: 'rgba(200,156,62,0.98)',
+          backgroundColor: 'rgba(66,184,132,0.86)',
+          hoverBackgroundColor: 'rgba(48,162,112,0.98)',
           borderRadius: 7,
           borderSkipped: false,
           barPercentage: weeks.length === 1 ? 0.78 : 0.7,
@@ -742,8 +743,8 @@ export function mobilityChart(canvas, { weeks }) {
         {
           label: 'Core',
           data: weeks.map((w) => w.core),
-          backgroundColor: 'rgba(148,108,42,0.78)',
-          hoverBackgroundColor: 'rgba(132,94,34,0.95)',
+          backgroundColor: 'rgba(220,174,68,0.88)',
+          hoverBackgroundColor: 'rgba(198,150,48,0.98)',
           borderRadius: 7,
           borderSkipped: false,
           barPercentage: weeks.length === 1 ? 0.78 : 0.7,

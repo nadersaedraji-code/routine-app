@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229142622';
+import { getState, update } from '../store.js?v=20261229143450';
 import {
   $,
   $$,
@@ -12,8 +12,8 @@ import {
   todayISO,
   fmtDate,
   clamp,
-} from '../ui.js?v=20261229142622';
-import { bindTaskDrag } from '../task-drag.js?v=20261229142622';
+} from '../ui.js?v=20261229143450';
+import { bindTaskDrag } from '../task-drag.js?v=20261229143450';
 
 const GROUP_TONES = [
   { id: 'jade', label: 'Jade' },
@@ -61,8 +61,8 @@ function heroDial(avgPct, doneCount, totalCount) {
         <defs>
           <linearGradient id="tasks-dial-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#f8e1a6"/>
-            <stop offset="55%" stop-color="#e5be63"/>
-            <stop offset="100%" stop-color="#b68324"/>
+            <stop offset="52%" stop-color="#6cd9a2"/>
+            <stop offset="100%" stop-color="#6ac8d8"/>
           </linearGradient>
         </defs>
         <circle class="tasks-dial-rim" cx="82" cy="82" r="76"/>

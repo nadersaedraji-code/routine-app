@@ -1,20 +1,20 @@
-import { api } from './api.js?v=20261229142622';
-import { initStore, getState, subscribe, startSync } from './store.js?v=20261229142622';
-import { initCharts, destroyCharts } from './charts.js?v=20261229142622';
-import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261229142622';
+import { api } from './api.js?v=20261229143450';
+import { initStore, getState, subscribe, startSync } from './store.js?v=20261229143450';
+import { initCharts, destroyCharts } from './charts.js?v=20261229143450';
+import { $, $$, icon, escapeHtml, fmtDate, todayISO, toast } from './ui.js?v=20261229143450';
 import {
   currentWeekKey,
   weekDaysForKey,
   weekLabelForKey,
   todayIndexInWeek,
   programStartsIn,
-} from './program.js?v=20261229142622';
-import { render as renderToday } from './views/today.js?v=20261229142622';
-import { render as renderSleep } from './views/sleep.js?v=20261229142622';
-import { render as renderPlan } from './views/plan.js?v=20261229142622';
-import { render as renderSport } from './views/sport.js?v=20261229142622';
-import { render as renderStretch } from './views/stretch.js?v=20261229142622';
-import { render as renderTasks } from './views/tasks.js?v=20261229142622';
+} from './program.js?v=20261229143450';
+import { render as renderToday } from './views/today.js?v=20261229143450';
+import { render as renderSleep } from './views/sleep.js?v=20261229143450';
+import { render as renderPlan } from './views/plan.js?v=20261229143450';
+import { render as renderSport } from './views/sport.js?v=20261229143450';
+import { render as renderStretch } from './views/stretch.js?v=20261229143450';
+import { render as renderTasks } from './views/tasks.js?v=20261229143450';
 
 const NAV = [
   { name: 'today', label: 'Today', icon: 'today', href: '#/today', title: 'Today' },
@@ -54,7 +54,7 @@ function buildShell() {
       <aside class="sidebar">
         <div class="brand">
           <div class="brand-mark">
-            <img src="./icons/elan-192.png?v=20261229142622" alt="" width="46" height="46" />
+            <img src="./icons/elan-192.png?v=20261229143450" alt="" width="46" height="46" />
           </div>
           <div>
             <div class="brand-name">Greatest</div>
@@ -84,7 +84,7 @@ function buildShell() {
       <main class="main">
         <header class="daily-masthead">
           <div class="masthead-left">
-            <span class="masthead-brand"><img src="./icons/icon.svg?v=20261229142622" alt="" width="24" height="24" /> <span class="masthead-word">Greatest</span></span>
+            <span class="masthead-brand"><img src="./icons/icon.svg?v=20261229143450" alt="" width="24" height="24" /> <span class="masthead-word">Greatest</span></span>
             <span id="section-label"></span>
             <span id="masthead-note"></span>
           </div>
@@ -363,7 +363,7 @@ function showCloudSetup(err) {
   boot.innerHTML = `
     <div class="cloud-setup">
       <div class="cloud-setup-emblem">
-        <img src="./icons/elan-192.png?v=20261229142622" alt="" width="84" height="84" />
+        <img src="./icons/elan-192.png?v=20261229143450" alt="" width="84" height="84" />
       </div>
       <div class="cloud-setup-kicker">Private sync</div>
       <h1>Connect to Greatest</h1>
