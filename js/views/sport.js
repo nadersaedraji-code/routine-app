@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261229123050';
+import { getState, update } from '../store.js?v=20261229142622';
 import {
   $,
   $$,
@@ -13,7 +13,7 @@ import {
   fmtDate,
   relativeDay,
   round2,
-} from '../ui.js?v=20261229123050';
+} from '../ui.js?v=20261229142622';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -21,14 +21,14 @@ import {
   shiftWeekKey,
   weekNumberForKey,
   programStartsIn,
-} from '../program.js?v=20261229123050';
-import { destroyCharts, exerciseChart } from '../charts.js?v=20261229123050';
+} from '../program.js?v=20261229142622';
+import { destroyCharts, exerciseChart } from '../charts.js?v=20261229142622';
 import {
   render as renderWeight,
   weightSummary,
   weightSparkline,
   formatWeight,
-} from './weight.js?v=20261229123050';
+} from './weight.js?v=20261229142622';
 
 const KINDS = {
   strength: { label: 'Strength', icon: 'dumbbell', cls: '' },
@@ -219,18 +219,18 @@ function posterSpark(values) {
   return `<svg class="poster-spark" viewBox="0 0 ${w} ${h}" aria-hidden="true">
     <defs>
       <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="100%" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color="#f8d89c"></stop>
-        <stop offset="1" stop-color="#ba8e5a"></stop>
+        <stop offset="0" stop-color="#fae4a6"></stop>
+        <stop offset="1" stop-color="#b88628"></stop>
       </linearGradient>
     </defs>
-    ${[16, 43, 70, 97].map((y) => `<path d="M0 ${y}h320" stroke="#f8dec0" stroke-opacity=".22" stroke-dasharray="2 5"/>`).join('')}
+    ${[16, 43, 70, 97].map((y) => `<path d="M0 ${y}h320" stroke="#f5dfa4" stroke-opacity=".2" stroke-dasharray="2 5"/>`).join('')}
     ${values.map((value, i) => {
       const x = 10 + i * 40;
       const current = i === values.length - 1;
       const height = (value / max) * 81;
-      return `<rect x="${x}" y="16" width="20" height="81" rx="5" fill="#f3dfc8" fill-opacity="${current ? '.17' : '.075'}"/>
-        ${value > 0 ? `<rect x="${x}" y="${97 - height}" width="20" height="${height}" rx="5" fill="${current ? `url(#${gid})` : '#dcb58a'}" opacity="${current ? 1 : .68}"/>` : ''}
-        <circle cx="${x + 10}" cy="109" r="${current ? 2.7 : 1.6}" fill="${current ? '#f8d89c' : '#e8caa2'}" opacity="${current ? 1 : .5}"/>`;
+      return `<rect x="${x}" y="16" width="20" height="81" rx="5" fill="#f7e6ba" fill-opacity="${current ? '.16' : '.07'}"/>
+        ${value > 0 ? `<rect x="${x}" y="${97 - height}" width="20" height="${height}" rx="5" fill="${current ? `url(#${gid})` : '#d9b160'}" opacity="${current ? 1 : .7}"/>` : ''}
+        <circle cx="${x + 10}" cy="109" r="${current ? 2.7 : 1.6}" fill="${current ? '#fae4a6' : '#e5c888'}" opacity="${current ? 1 : .5}"/>`;
     }).join('')}
   </svg>`;
 }

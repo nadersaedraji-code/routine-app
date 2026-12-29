@@ -8,7 +8,7 @@ import {
   timeToMin,
   fmtDate,
   round2,
-} from './ui.js?v=20261229123050';
+} from './ui.js?v=20261229142622';
 
 const FONT =
   '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
@@ -446,7 +446,7 @@ export function exerciseChart(canvas, { exercise, logs }) {
           label: 'Duration (min)',
           data: logs.map((l) => Number(l.durationMin) || 0),
           borderColor: ink('--purple', PURPLE),
-          backgroundColor: areaFill(canvas, 'rgba(117,96,145,0.16)'),
+          backgroundColor: areaFill(canvas, 'rgba(212,168,68,0.22)'),
           fill: true,
           borderWidth: 2.6,
           pointRadius: 3.5,
@@ -515,9 +515,9 @@ export function weightChart(canvas, { points = [], goal = 0, goalDate = '', chec
       label: 'Weigh-in',
       data: readings,
       borderColor: brandInk,
-      backgroundColor: areaFill(canvas, 'rgba(197,147,44,0.2)'),
+      backgroundColor: areaFill(canvas, 'rgba(218,172,68,0.26)'),
       fill: true,
-      borderWidth: 2.6,
+      borderWidth: 2.75,
       pointRadius: (ctx) => (ctx.dataIndex === readings.length - 1 ? 5 : readings.length > 60 ? 0 : 3.2),
       pointHoverRadius: 6.5,
       pointBackgroundColor: brandInk,

@@ -1,4 +1,4 @@
-import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20261229123050';
+import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20261229142622';
 import {
   $,
   $$,
@@ -13,9 +13,9 @@ import {
   parseISO,
   relativeDay,
   uid,
-} from '../ui.js?v=20261229123050';
-import { daysBetweenKeys } from '../program.js?v=20261229123050';
-import { weightChart } from '../charts.js?v=20261229123050';
+} from '../ui.js?v=20261229142622';
+import { daysBetweenKeys } from '../program.js?v=20261229142622';
+import { weightChart } from '../charts.js?v=20261229142622';
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -1,4 +1,4 @@
-import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20261229123050';
+import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20261229142622';
 import {
   $,
   $$,
@@ -23,7 +23,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261229123050';
+} from '../ui.js?v=20261229142622';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -33,7 +33,7 @@ import {
   programStartsIn,
   programStartKey,
   horizonInfo,
-} from '../program.js?v=20261229123050';
+} from '../program.js?v=20261229142622';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 
@@ -635,21 +635,27 @@ export function render(root) {
           </div>
           ${
             horizon.checkpoints.length
-              ? `<div class="horizon-labels" aria-hidden="true">${horizon.checkpoints
-                  .map((cp) => {
-                    const allDone = cp.totalCount > 0 && cp.doneCount === cp.totalCount;
-                    const align = cp.posPct <= 11 ? 'is-start' : cp.posPct >= 89 ? 'is-end' : '';
-                    const cls = [
-                      'horizon-pin-label',
-                      `is-${cp.status}`,
-                      allDone ? 'is-complete' : '',
-                      align,
-                    ]
-                      .filter(Boolean)
-                      .join(' ');
-                    return `<button type="button" class="${cls}" style="left:${cp.posPct.toFixed(2)}%" data-jump-cp="${escapeHtml(cp.id)}" tabindex="-1">${escapeHtml(fmtDate(cp.date, 'short'))}</button>`;
-                  })
-                  .join('')}</div>`
+              ? `<div class="horizon-labels" aria-hidden="true">${(() => {
+                  let lastShownPct = -100;
+                  return horizon.checkpoints
+                    .map((cp) => {
+                      const allDone = cp.totalCount > 0 && cp.doneCount === cp.totalCount;
+                      const align = cp.posPct <= 11 ? 'is-start' : cp.posPct >= 89 ? 'is-end' : '';
+                      const crowded = cp.posPct - lastShownPct < 15;
+                      if (!crowded) lastShownPct = cp.posPct;
+                      const cls = [
+                        'horizon-pin-label',
+                        `is-${cp.status}`,
+                        allDone ? 'is-complete' : '',
+                        align,
+                        crowded ? 'is-crowded' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ');
+                      return `<button type="button" class="${cls}" style="left:${cp.posPct.toFixed(2)}%" data-jump-cp="${escapeHtml(cp.id)}" tabindex="-1">${escapeHtml(fmtDate(cp.date, 'short'))}</button>`;
+                    })
+                    .join('');
+                })()}</div>`
               : ''
           }
         </div>
