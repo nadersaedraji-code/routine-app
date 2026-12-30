@@ -5,9 +5,9 @@
  * - Users set their own final deadline date and intermediate checkpoints
  *   (each with its own objectives), plotted proportionally along the horizon bar.
  */
-import { getState } from './store.js?v=20261229143450';
-import { isoDate, parseISO, addDays } from './ui.js?v=20261229143450';
-import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261229143450';
+import { getState } from './store.js?v=20261230074414';
+import { isoDate, parseISO, addDays } from './ui.js?v=20261230074414';
+import { DEFAULT_PROGRAM_START } from './data-defaults.js?v=20261230074414';
 export { DEFAULT_PROGRAM_START };
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
