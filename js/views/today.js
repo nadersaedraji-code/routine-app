@@ -1,4 +1,4 @@
-import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20261230074414';
+import { getState, update, autoWeightTitle, isAutoWeightTitle } from '../store.js?v=20270101101235';
 import {
   $,
   $$,
@@ -23,7 +23,7 @@ import {
   animateDash,
   badge,
   round2,
-} from '../ui.js?v=20261230074414';
+} from '../ui.js?v=20270101101235';
 import {
   currentWeekKey,
   weekDaysForKey,
@@ -33,7 +33,7 @@ import {
   programStartsIn,
   programStartKey,
   horizonInfo,
-} from '../program.js?v=20261230074414';
+} from '../program.js?v=20270101101235';
 
 const OBJECTIVE_CATEGORIES = ['Training', 'Body', 'Sleep', 'Habits', 'Study', 'Life', 'Other'];
 

@@ -57,7 +57,7 @@ body {
   gap: 16px 30px;
 }
 .poster-today {
-  --poster-bg: url('../icons/contours.svg?v=20261230074414') right center / cover no-repeat,
+  --poster-bg: url('../icons/contours.svg?v=20270101101235') right center / cover no-repeat,
     radial-gradient(ellipse at 94% 10%, #879a683b, transparent 55%),
     linear-gradient(120deg, #102d2d, #24463e);
 }
@@ -124,7 +124,7 @@ body {
   --poster-bg: radial-gradient(ellipse at 90% 0%, #87a89645, transparent 65%), linear-gradient(130deg, #213932, #3d5750);
 }
 .poster:not(.poster-today)::after {
-  background: url('../icons/contours.svg?v=20261230074414') right center / cover no-repeat;
+  background: url('../icons/contours.svg?v=20270101101235') right center / cover no-repeat;
   opacity: .65;
 }
 .poster:not(.poster-today) .poster-title { font-style: normal; letter-spacing: -.045em; }
@@ -1189,7 +1189,7 @@ textarea.input { line-height: 1.55; }
 .main .poster::after {
   opacity: var(--orbit-opacity, .43);
   z-index: 0;
-  background: url('../icons/orbit-field.svg?v=20261230074414') right center / cover no-repeat;
+  background: url('../icons/orbit-field.svg?v=20270101101235') right center / cover no-repeat;
 }
 .poster-today { --orbit-opacity: 1; }
 .poster-sleep { --orbit-opacity: .28; }

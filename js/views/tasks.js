@@ -1,4 +1,4 @@
-import { getState, update } from '../store.js?v=20261230074414';
+import { getState, update } from '../store.js?v=20270101101235';
 import {
   $,
   $$,
@@ -12,8 +12,8 @@ import {
   todayISO,
   fmtDate,
   clamp,
-} from '../ui.js?v=20261230074414';
-import { bindTaskDrag } from '../task-drag.js?v=20261230074414';
+} from '../ui.js?v=20270101101235';
+import { bindTaskDrag } from '../task-drag.js?v=20270101101235';
 
 const GROUP_TONES = [
   { id: 'jade', label: 'Jade' },
