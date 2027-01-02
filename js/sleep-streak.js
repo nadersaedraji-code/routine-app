@@ -1,4 +1,4 @@
-import { addDays, deltaInfo, isoDate, parseISO, timeToMin } from './ui.js?v=20270101101235';
+import { addDays, deltaInfo, isoDate, parseISO, timeToMin } from './ui.js?v=20270102073928';
 
 export function sleepStreak(logs, today, wakeTarget) {
   function dayStatus(date) {
